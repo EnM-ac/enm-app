@@ -1,3 +1,4 @@
+import {sameOfficeOrigin} from '@/lib/office/origin';
 import {NextRequest,NextResponse} from 'next/server';
 import {loadOffice,officeClient,OfficeError} from '@/lib/office/server';
 import {rpcFor,canVisit} from '@/lib/office/policy';
@@ -15,7 +16,7 @@ export async function GET(req:NextRequest){
   }catch(e){return fail(e);}
 }
 export async function POST(req:NextRequest){
-  if(req.headers.get('origin')!==req.nextUrl.origin) return reply({error:'허용되지 않은 요청이에요.'},403);
+  if(!sameOfficeOrigin(req)) return reply({error:'허용되지 않은 요청이에요.'},403);
   if(req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'입력 형식을 확인해 주세요.'},415);
   const max=2100000;
   if(Number(req.headers.get('content-length'))>max)return reply({error:'입력 내용이 너무 길어요.'},413);
