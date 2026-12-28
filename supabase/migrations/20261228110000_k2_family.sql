@@ -57,6 +57,13 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 revoke execute on function private.family_consented(uuid),private.family_student(uuid) from public, anon, authenticated;
 
+-- 게시한 동의 문구의 버전과 필수 항목. 문구를 바꾸면 lib/consent.ts와 함께 새 마이그레이션으로 바꾼다.
+create function private.consent_version() returns text
+language sql immutable security invoker set search_path = '' as $$ select '2027-01-v1' $$;
+create function private.consent_items() returns text[]
+language sql immutable security invoker set search_path = '' as $$ select array['guardian','child_data'] $$;
+revoke execute on function private.consent_version(),private.consent_items() from public, anon, authenticated;
+
 create function public.family(action text, payload jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -111,15 +118,12 @@ begin
     if private.current_staff_id() is not null then raise exception '학부모 전용 계정으로 로그인해 주세요.'; end if;
     entered := payload->>'invite';
     if entered is null or entered !~ '^[0-9a-f]{64}$' then raise exception '초대 링크를 다시 확인해 주세요.'; end if;
-    -- 동의 문구와 항목은 K3이 정한다. 동의가 없으면 연결도 만들지 않는다.
-    if jsonb_typeof(consent->'version') is distinct from 'string' or length(consent->>'version') not between 1 and 40
-        or jsonb_typeof(consent->'items') is distinct from 'array' then
-      raise exception '보호자 동의가 필요해요.';
-    end if;
-    if jsonb_array_length(consent->'items') not between 1 and 10
-        or exists(select 1 from jsonb_array_elements(consent->'items') x
-          where jsonb_typeof(x) is distinct from 'string' or length(x #>> '{}') not between 1 and 40) then
-      raise exception '보호자 동의가 필요해요.';
+    -- 지금 게시한 버전에 필수 항목을 모두 동의해야 연결한다. 화면의 lib/consent.ts와 같아야 한다.
+    if consent->>'version' is distinct from private.consent_version()
+        or jsonb_typeof(consent->'items') is distinct from 'array'
+        or not (consent->'items' @> to_jsonb(private.consent_items())
+          and consent->'items' <@ to_jsonb(private.consent_items())) then
+      raise exception '보호자 동의가 필요해요. 화면을 새로 고친 뒤 동의 내용을 확인해 주세요.';
     end if;
     select i.student_id into sid from private.office_parent_invites i
       where i.token_hash=sha256(convert_to(entered,'UTF8'));
@@ -134,6 +138,12 @@ begin
         or not exists(select 1 from public.enrollments e where e.student_id=sid and e.status='active') then
       raise exception '사용할 수 없는 초대 링크예요. 선생님께 새 링크를 요청해 주세요.';
     end if;
+    -- 자녀 확인. 등록된 이름을 화면에 보여 주지 않고, 입력한 이름은 저장하지 않는다.
+    if not exists(select 1 from public.students s where s.id=sid
+        and regexp_replace(normalize(s.name,NFC),'[[:space:]]','','g')
+          =regexp_replace(normalize(coalesce(payload->>'child_name',''),NFC),'[[:space:]]','','g')) then
+      raise exception '자녀 이름이 등록된 정보와 달라요. 이름을 확인하거나 선생님께 문의해 주세요.';
+    end if;
     if not exists(select 1 from private.guardian_links g where g.student_id=sid and g.user_id=me) then
       insert into private.guardian_links(student_id,user_id,created_by,label)
         select sid,me,invite.issued_by,x.label
@@ -143,7 +153,7 @@ begin
       if not found then raise exception '연결하지 못했어요. 선생님께 문의해 주세요.'; end if;
     end if;
     insert into private.guardian_consents(student_id,guardian_user_id,policy_version,items)
-      values(sid,me,consent->>'version',array(select jsonb_array_elements_text(consent->'items')))
+      values(sid,me,private.consent_version(),private.consent_items())
       on conflict(student_id,guardian_user_id) where withdrawn_at is null do nothing;
     return jsonb_build_object('student_id',sid);
 

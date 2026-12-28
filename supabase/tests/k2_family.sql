@@ -55,13 +55,18 @@ declare inv jsonb; old jsonb; s1 text := pg_temp.f('S01'); begin
   inv := jsonb_build_object('student',inv->>'code','class',inv->>'class_name','invite',inv->>'token');
   perform pg_temp.be('P1');
   perform pg_temp.reject('join',inv,'보호자 동의');
-  perform pg_temp.reject('join',inv||'{"consent":{"version":"test","items":[]}}','보호자 동의');
-  perform pg_temp.reject('join',inv||'{"consent":{"version":"test","items":[1]}}','보호자 동의');
-  perform pg_temp.reject('join',inv||'{"consent":{"items":["learning"]}}','보호자 동의');
+  inv := inv||'{"child_name":"테스트 학생S01"}';
+  old := old||'{"child_name":"테스트학생S01"}';
+  perform pg_temp.reject('join',inv||'{"consent":{"version":"2027-01-v1","items":[]}}','보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"version":"2027-01-v1","items":["guardian"]}}','보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"version":"2027-01-v1","items":["guardian","child_data","x"]}}','보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"version":"2027-01-v1","items":"guardian"}}','보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"version":"old","items":["guardian","child_data"]}}','보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"items":["guardian","child_data"]}}','보호자 동의');
   assert public.portals('load')->'children'='[]'::jsonb, '동의 없이 자녀가 보임';
   assert public.family('role')->>'role'='unlinked';
-  inv := inv||'{"consent":{"version":"test","items":["learning"]}}';
-  old := old||'{"consent":{"version":"test","items":["learning"]}}';
+  inv := inv||'{"consent":{"version":"2027-01-v1","items":["guardian","child_data"]}}';
+  old := old||'{"consent":{"version":"2027-01-v1","items":["guardian","child_data"]}}';
   insert into fx values('inv',inv::text);
   perform pg_temp.be('admin');
   perform pg_temp.reject('join',inv,'학부모 전용');
@@ -71,6 +76,8 @@ declare inv jsonb; old jsonb; s1 text := pg_temp.f('S01'); begin
   perform pg_temp.be('P1');
   assert public.family('role')->>'role'='unlinked';
   perform pg_temp.reject('join',old,'사용할 수 없는');
+  perform pg_temp.reject('join',inv||'{"child_name":"다른이름"}','자녀 이름');
+  perform pg_temp.reject('join',inv-'child_name','자녀 이름');
   perform pg_temp.reject('join',inv||'{"student":"S02"}','사용할 수 없는');
   perform pg_temp.reject('join',inv||'{"class":"B반"}','사용할 수 없는');
   perform pg_temp.reject('join','{}','다시 확인');
@@ -108,6 +115,7 @@ do $$ begin
     raise exception using errcode='XX000',message='third guardian allowed';
   exception when raise_exception then null; end;
   assert (select count(*) from private.guardian_consents)=2, '학부모마다 동의 한 번';
+  assert (select bool_and(policy_version='2027-01-v1' and items=array['guardian','child_data'] and consented_at is not null) from private.guardian_consents);
 end $$;
 
 set local role authenticated;

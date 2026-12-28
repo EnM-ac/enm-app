@@ -59,7 +59,7 @@ export default function JoinForm({config, signedIn}: {config: Config | null; sig
         }
         await keepSignedIn();
       }
-      await family(config, 'join', {...invite, consent: {version: consentForm.version, items: form.getAll('consent')}});
+      await family(config, 'join', {...invite, child_name: form.get('child_name'), consent: {version: consentForm.version, items: form.getAll('consent')}});
       window.location.replace('/family');
     } catch (e) {
       setError(explain(e));
@@ -79,6 +79,8 @@ export default function JoinForm({config, signedIn}: {config: Config | null; sig
         <label>비밀번호<input name="password" type="password" required minLength={8}
           autoComplete={existing ? 'current-password' : 'new-password'}/></label>
       </>}
+      <label>자녀 이름<input name="child_name" required maxLength={80} autoComplete="off"/></label>
+      <p>선생님이 등록한 이름과 같은지만 확인하고, 입력한 값은 따로 저장하지 않아요.</p>
       {consentForm?.items.map(item => <label key={item.id} className="check">
         <input type="checkbox" name="consent" value={item.id} required/>{item.label}
       </label>)}

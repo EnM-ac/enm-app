@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {consentItemIds, consentVersion} from '../lib/consent';
 import {explain, inviteUrl, outsideKakao, parseInvite, showCode, startUrl, studentLoginCode} from '../lib/family';
 
 const invite = {student: 'S01', class: '중2 A&B반', invite: 'a'.repeat(64)};
@@ -48,4 +49,11 @@ test('화면을 열기만 해서는 가입이나 로그인이 일어나지 않�
     assert.ok(effect);
     assert.doesNotMatch(effect, /family\(|auth\.|sign/);
   }
+});
+
+test('화면과 서버의 동의 버전·필수 항목이 같다', () => {
+  const sql = readFileSync('supabase/migrations/20261228110000_k2_family.sql', 'utf8');
+  assert.equal(sql.match(/function private\.consent_version\(\)[\s\S]*?select '([^']+)'/)?.[1], consentVersion);
+  const items = sql.match(/function private\.consent_items\(\)[\s\S]*?select array\[([^\]]+)\]/)?.[1];
+  assert.deepEqual(items?.split(',').map(item => item.trim().replaceAll("'", '')), [...consentItemIds]);
 });
