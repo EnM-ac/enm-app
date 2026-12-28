@@ -28,5 +28,11 @@ export async function officeClient(){
 export async function loadOffice(params:Record<string,string>={}):Promise<OfficeData>{
   const call=await officeClient();
   const core=await call('office_core','load',params) as OfficeData;
-  return {...core,assignments:[],guardians:[],reports:[],notices:[]};
+  const [assignments,guardians,reports,notices]=await Promise.all([
+    call('office_homework','list'),
+    [],
+    [],
+    [],
+  ]);
+  return {...core,assignments,guardians,reports,notices};
 }

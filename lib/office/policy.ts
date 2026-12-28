@@ -4,6 +4,7 @@ const actions:Record<string,string[]> = {
     'learning.makeup.save','material.create','material.revise','material.submit','material.review',
     'money.post','money.reverse','billing.invoice.save','billing.payment.link','billing.payment.unlink',
     'cs.ticket.save','cs.note.add','followup.save','settings.publish','staff.save'],
+  office_homework:['assign'],
 };
 export function rpcFor(action:string) {
   return Object.entries(actions).find(([,actions])=>actions.includes(action))?.[0];
