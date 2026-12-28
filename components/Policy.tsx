@@ -8,7 +8,7 @@ export default function Policy({operator}: {operator: Operator | null}) {
   const contact = operator?.contact ?? undecided;
   const retention = operator?.retention ?? undecided;
   return <article className="policy">
-    <p>{name}은(는) EnM 학생·학부모 앱을 운영하며 아래와 같이 개인정보를 처리합니다.</p>
+    <p>EnM 학생·학부모 앱의 개인정보 처리방침입니다. 개인정보처리자: {name}</p>
 
     <h2>1. 처리 목적</h2>
     <p>{purpose}. 다른 목적으로는 쓰지 않습니다.</p>
