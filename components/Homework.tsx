@@ -3,7 +3,7 @@ import {stateOf, subjects, type HomeworkItem, type HomeworkTask} from '@/lib/hom
 
 const zone = {timeZone: 'Asia/Seoul'};
 const day = new Intl.DateTimeFormat('ko-KR', {month: 'long', day: 'numeric', weekday: 'short', ...zone});
-const clock = new Intl.DateTimeFormat('ko-KR', {timeStyle: 'short', ...zone});
+const clock = new Intl.DateTimeFormat('ko-KR', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...zone});
 const when = (value: string) => `${day.format(new Date(value))} ${clock.format(new Date(value))}`;
 
 function Info({item}: {item: HomeworkItem}) {
