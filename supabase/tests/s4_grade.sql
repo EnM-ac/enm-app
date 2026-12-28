@@ -5,6 +5,7 @@ declare
   path text := pg_temp.f('S01')||'/'||pg_temp.f('photo')||'/'||gen_random_uuid()::text||'.jpg';
   request jsonb := jsonb_build_object('id',pg_temp.f('photo'),'revision',2,'index',0);
   grade jsonb := jsonb_build_object('id',pg_temp.f('choice'),'revision',2,'wrong','[3]'::jsonb,'feedback','다시 풀어 보세요.');
+  mixed jsonb := jsonb_build_object('id',pg_temp.f('mixed'),'revision',2);
   short jsonb := jsonb_build_object('id',pg_temp.f('short'),'revision',2);
   item jsonb;
 begin
@@ -23,8 +24,11 @@ begin
   perform pg_temp.reject('office_grading','grade',grade);
   perform pg_temp.reject('office_grading','compare',grade);
   perform pg_temp.be('S02');
+  perform public.study('submit',mixed||'{"revision":1,"answers":{"1":"2","2":" HaD GoNe "}}'::jsonb);
+  perform pg_temp.reject('office_grading','compare',mixed);
   perform public.study('submit',short||'{"revision":1,"answers":{"2":"had gone"}}'::jsonb);
   perform pg_temp.be('english');
+  assert public.office_grading('compare',mixed)='{"wrong":[1]}'::jsonb;
   assert public.office_grading('compare',short)='{"wrong":[]}'::jsonb;
   perform public.office_grading('grade',short||'{"wrong":[],"feedback":""}'::jsonb);
   perform pg_temp.reject('office_grading','grade',grade);
@@ -32,6 +36,7 @@ begin
   perform pg_temp.reject('office_grading','photo',request);
   assert not exists(select from storage.objects where name=path), 'cross-subject photo access';
   perform pg_temp.be('math');
+  perform pg_temp.reject('office_grading','compare',mixed);
   assert exists(select from storage.objects where name=path), 'submitted photo unavailable';
   assert public.office_grading('photo',request)->>'path'=path;
   perform pg_temp.reject('office_grading','photo',request||'{"index":1}'::jsonb);
@@ -59,6 +64,10 @@ end $$;
 reset role;
 do $$
 begin
+  assert (select private.office_wrong_numbers(answer_key,'{"1":"3","2":" WENT "}') from private.office_answer_keys
+    where assignment_id=pg_temp.f('mixed')::uuid) = '{}'::int[];
+  assert (select private.office_wrong_numbers(answer_key,'{"2":"had  gone"}') from private.office_answer_keys
+    where assignment_id=pg_temp.f('mixed')::uuid) = array[1,2];
   assert (select count(*) from private.study_comments where assignment_id=pg_temp.f('choice')::uuid)=1,
     'duplicate comments after regrading';
   assert exists(select from private.study_comments c join private.study_assignments h on h.id=c.assignment_id

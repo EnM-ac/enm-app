@@ -23,6 +23,28 @@ test('정답지는 출제용 F1 형식만 쓰고 사진은 직접 채점한다',
   assert.throws(() => answerKey('choice',[3,4],{3:'1'}));
 });
 
+test('F1 혼합형 예시의 문항별 유형, 복수 인정 답, 배점을 저장한다', () => {
+  const key = answerKey('mixed', [1,2], {1:'3',2:'went | had gone'}, {2:{type:'short',points:'2'}});
+  assert.deepEqual(key, {
+    version:1, items:[
+      {no:1,type:'choice',answer:'3',points:1},
+      {no:2,type:'short',answer:['went','had gone'],points:2},
+    ],
+  });
+  assert.throws(() => answerKey('mixed',[8],{8:'10'},{8:{type:'choice'}}), /8번/);
+  assert.throws(() => answerKey('mixed',[9],{9:'A|'},{9:{type:'short'}}), /9번/);
+});
+
+test('사진을 제외한 모든 문항에서 배점은 1~100의 정수만 허용한다', () => {
+  for (const kind of ['choice','short','mixed'] as const) {
+    assert.equal(answerKey(kind,[7],{7:'3'},{7:{points:'100'}})?.items[0].points,100);
+    for (const points of ['','0','-1','1.5','101','NaN']) {
+      assert.throws(() => answerKey(kind,[7],{7:'3'},{7:{points}}), /7번 배점/);
+    }
+  }
+  assert.equal(answerKey('photo',[3],{},{3:{points:'0'}}),null);
+});
+
 test('마감은 기기 시간대와 무관하게 한국 시간으로 변환한다', () => {
   const now = Date.parse('2027-01-01T00:00:00Z');
   const due = parseDue('2027-01-01T09:15',now);
