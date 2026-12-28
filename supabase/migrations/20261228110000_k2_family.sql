@@ -69,6 +69,7 @@ declare
   entered text;
   fresh text;
   bytes bytea;
+  consent jsonb := payload->'consent';
 begin
   select coalesce(u.is_anonymous,false) into is_guest from auth.users u
     where u.id=me and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now());
@@ -110,6 +111,16 @@ begin
     if private.current_staff_id() is not null then raise exception '학부모 전용 계정으로 로그인해 주세요.'; end if;
     entered := payload->>'invite';
     if entered is null or entered !~ '^[0-9a-f]{64}$' then raise exception '초대 링크를 다시 확인해 주세요.'; end if;
+    -- 동의 문구와 항목은 K3이 정한다. 동의가 없으면 연결도 만들지 않는다.
+    if jsonb_typeof(consent->'version') is distinct from 'string' or length(consent->>'version') not between 1 and 40
+        or jsonb_typeof(consent->'items') is distinct from 'array' then
+      raise exception '보호자 동의가 필요해요.';
+    end if;
+    if jsonb_array_length(consent->'items') not between 1 and 10
+        or exists(select 1 from jsonb_array_elements(consent->'items') x
+          where jsonb_typeof(x) is distinct from 'string' or length(x #>> '{}') not between 1 and 40) then
+      raise exception '보호자 동의가 필요해요.';
+    end if;
     select i.student_id into sid from private.office_parent_invites i
       where i.token_hash=sha256(convert_to(entered,'UTF8'));
     perform 1 from public.students s where s.id=sid and s.status='active' for update;
@@ -131,6 +142,9 @@ begin
           order by x.n limit 1;
       if not found then raise exception '연결하지 못했어요. 선생님께 문의해 주세요.'; end if;
     end if;
+    insert into private.guardian_consents(student_id,guardian_user_id,policy_version,items)
+      values(sid,me,consent->>'version',array(select jsonb_array_elements_text(consent->'items')))
+      on conflict(student_id,guardian_user_id) where withdrawn_at is null do nothing;
     return jsonb_build_object('student_id',sid);
 
   elsif action='children' then

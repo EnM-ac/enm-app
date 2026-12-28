@@ -53,7 +53,17 @@ declare inv jsonb; old jsonb; s1 text := pg_temp.f('S01'); begin
   inv := public.office_students('invite',jsonb_build_object('student_id',s1));
   old := jsonb_build_object('student',old->>'code','class',old->>'class_name','invite',old->>'token');
   inv := jsonb_build_object('student',inv->>'code','class',inv->>'class_name','invite',inv->>'token');
+  perform pg_temp.be('P1');
+  perform pg_temp.reject('join',inv,'보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"version":"test","items":[]}}','보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"version":"test","items":[1]}}','보호자 동의');
+  perform pg_temp.reject('join',inv||'{"consent":{"items":["learning"]}}','보호자 동의');
+  assert public.portals('load')->'children'='[]'::jsonb, '동의 없이 자녀가 보임';
+  assert public.family('role')->>'role'='unlinked';
+  inv := inv||'{"consent":{"version":"test","items":["learning"]}}';
+  old := old||'{"consent":{"version":"test","items":["learning"]}}';
   insert into fx values('inv',inv::text);
+  perform pg_temp.be('admin');
   perform pg_temp.reject('join',inv,'학부모 전용');
 
   perform pg_temp.be('unverified'); perform pg_temp.reject('join',inv,'이메일 인증');
@@ -77,9 +87,7 @@ declare inv jsonb := pg_temp.f('inv')::jsonb; s1 text := pg_temp.f('S01'); me js
   assert public.family('role')->>'role'='parent';
   assert public.portals('role')->>'role'='parent', '기존 앱에서도 학부모';
   assert jsonb_array_length(public.portals('load')->'children')=1;
-  assert public.family('children') #>> '{0,consented}'='false';
-  -- K3 동의 전에는 학생 코드가 나오지 않는다.
-  perform pg_temp.reject('issue',me,'동의');
+  assert public.family('children') #>> '{0,consented}'='true';
   perform public.family('nickname',me||'{"nickname":" 초록별 "}');
   assert public.family('children') #>> '{0,nickname}'='초록별';
   perform pg_temp.reject('nickname',me||'{"nickname":" "}','1~20자');
@@ -99,8 +107,7 @@ do $$ begin
     select pg_temp.f('S01')::uuid,pg_temp.f('P3')::uuid,'예전 경로',id from public.staff where email='admin-k2@example.invalid';
     raise exception using errcode='XX000',message='third guardian allowed';
   exception when raise_exception then null; end;
-  insert into private.guardian_consents(student_id,guardian_user_id,policy_version,items)
-    values(pg_temp.f('S01')::uuid,pg_temp.f('P1')::uuid,'test','{learning}');
+  assert (select count(*) from private.guardian_consents)=2, '학부모마다 동의 한 번';
 end $$;
 
 set local role authenticated;
@@ -155,6 +162,8 @@ set local role authenticated;
 do $$ begin
   perform pg_temp.be('P1');
   assert public.family('children') #>> '{0,login_code}' is null;
+  -- 예전 방식으로 연결돼 동의가 없는 경우에도 코드는 나오지 않는다.
+  perform pg_temp.reject('issue',jsonb_build_object('student_id',pg_temp.f('S01')),'동의');
   begin perform 1 from private.student_codes; raise exception using errcode='XX000',message='direct read';
   exception when insufficient_privilege then null; end;
 end $$;

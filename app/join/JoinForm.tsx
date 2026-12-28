@@ -2,6 +2,7 @@
 import {useEffect, useState, type FormEvent} from 'react';
 import OpenOutside from '@/components/OpenOutside';
 import type {Config} from '@/lib/config';
+import {consentForm} from '@/lib/consent';
 import {explain, family, inviteUrl, keepSignedIn, parseInvite, type Invite} from '@/lib/family';
 import {createClient} from '@/lib/supabase/browser';
 
@@ -32,7 +33,7 @@ export default function JoinForm({config, signedIn}: {config: Config | null; sig
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !config || !invite) return;
+    if (busy || !config || !invite || !consentForm) return;
     setBusy(true);
     setError('');
     const form = new FormData(event.currentTarget);
@@ -58,7 +59,7 @@ export default function JoinForm({config, signedIn}: {config: Config | null; sig
         }
         await keepSignedIn();
       }
-      await family(config, 'join', invite);
+      await family(config, 'join', {...invite, consent: {version: consentForm.version, items: form.getAll('consent')}});
       window.location.replace('/family');
     } catch (e) {
       setError(explain(e));
@@ -78,9 +79,13 @@ export default function JoinForm({config, signedIn}: {config: Config | null; sig
         <label>비밀번호<input name="password" type="password" required minLength={8}
           autoComplete={existing ? 'current-password' : 'new-password'}/></label>
       </>}
+      {consentForm?.items.map(item => <label key={item.id} className="check">
+        <input type="checkbox" name="consent" value={item.id} required/>{item.label}
+      </label>)}
+      {!consentForm && <p role="status" className="error">보호자 동의 화면을 준비하고 있어요. 준비가 끝나면 가입할 수 있어요.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {!config && <p role="status" className="error">로그인 서버가 아직 연결되지 않았어요.</p>}
-      <button className="button" disabled={busy || !config}>
+      <button className="button" disabled={busy || !config || !consentForm}>
         {busy ? '연결 중…' : signedIn ? '자녀 연결하기' : existing ? '로그인하고 연결하기' : '가입하고 연결하기'}
       </button>
       {!signedIn && <button type="button" className="plain" onClick={() => { setExisting(!existing); setError(''); }}>

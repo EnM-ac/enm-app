@@ -62,7 +62,7 @@ function ChildCard({child, config}: {child: Child; config: Config | null}) {
     </form>
     <div className="login-code">
       <b>학생 로그인 코드</b>
-      {!child.consented && <p>보호자 동의를 마치면 코드를 만들 수 있어요. 동의 화면은 준비 중이에요.</p>}
+      {!child.consented && <p>보호자 동의를 마치면 코드를 만들 수 있어요.</p>}
       {child.consented && !child.login_code &&
         <button className="button" disabled={busy || !config} onClick={() => run('issue', {}, '학생 코드를 만들었어요.')}>학생 코드 만들기</button>}
       {child.login_code && <>
