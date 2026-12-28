@@ -1,6 +1,7 @@
 import type {OfficeData} from './model';
 import type {Assignment} from './homework';
 import type {Report} from './reports';
+import type {Notice} from './notices';
 
 export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
   const assignments:Assignment[]=courses.map((e,i)=>({
@@ -15,7 +16,7 @@ export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
   const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1'}));
   const reports:Report[]=courses.map(e=>({id:'report'+e.id,student_id:e.student_id,subject:e.subject,period:'week',
     period_start:new Date(Date.parse(today)-6*86400000).toISOString().slice(0,10),period_end:today,teacher_note:'',published_at:null,revision:1}));
-  const notices:OfficeData['notices']=[];
+  const notices:Notice[]=[];
   return {assignments,guardians,reports,notices};
 }
 
@@ -56,6 +57,12 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
     case 'note': {
       const report=d.reports.find(t=>t.id===p.id)!;
       report.teacher_note=p.teacher_note;report.revision++;return {ok:true};
+    }
+    case 'publish': {
+      const count=new Set(d.enrollments.filter(e=>e.status==='active'&&d.students.some(s=>s.id===e.student_id&&s.status==='active')&&(!p.subject||e.subject===p.subject)&&
+        (p.target!=='class'||p.class_name===e.class_name)&&(p.target!=='student'||p.student_id===e.student_id)).map(e=>e.student_id)).size;
+      if(!count)throw new Error('받을 학생이 없어요.');
+      d.notices.unshift({id,title:p.title,body:p.body,subject:p.subject,published_at:now,count});return {count};
     }
   }
 }

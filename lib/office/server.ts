@@ -32,7 +32,7 @@ export async function loadOffice(params:Record<string,string>={}):Promise<Office
     call('office_homework','list'),
     isAdmin(core.currentStaff)?call('office_students','guardians'):[],
     call('office_reports','list'),
-    [],
+    call('office_notices','list'),
   ]);
   return {...core,assignments,guardians,reports,notices};
 }
