@@ -9,7 +9,8 @@ export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
   }));
   for(const [i,e] of courses.entries())if(i%2){
     assignments.push({...assignments[i], id:'review'+e.id,title:'지난 시간 복습',submitted_at:today+'T04:00:00Z',
-      answers:{1:'2',2:'4',3:'1'}});
+      kind:'mixed',items:[{no:1,type:'choice',points:1},{no:2,type:'choice',points:1},{no:3,type:'short',points:2}],
+      answers:{1:'2',2:'4',3:e.subject==='english'?' WENT ':'12'}});
   }
   const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1'}));
   const reports:OfficeData['reports']=[];
@@ -45,7 +46,13 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
       return {class_name:s.class_name,code:s.code,token:'f'.repeat(64)};
     }
     case 'unlink': d.guardians=d.guardians.filter(g=>g.id!==p.id);return {ok:true};
-    case 'compare':return {wrong:[2]};
+    case 'compare': {
+      const task=d.assignments.find(t=>t.id===p.id);
+      if(!task || !task.id.startsWith('review'))throw new Error('대조할 제출 답안이 없어요.');
+      const english=d.enrollments.find(e=>e.id===task.enrollment_id)?.subject==='english';
+      const expected:Record<number,string[]>= {1:['2'],2:['3'],3:english?['went','had gone']:['12']};
+      return {wrong:task.problems.filter(n=>!expected[n]?.includes(task.answers[n]?.trim().toLowerCase()))};
+    }
     case 'grade': {
       const task=d.assignments.find(t=>t.id===p.id)!;
       Object.assign(task,{wrong:p.wrong,feedback:p.feedback,graded_at:now,revision:task.revision+1});
