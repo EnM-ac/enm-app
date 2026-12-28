@@ -23,6 +23,10 @@ function Review({task, busy, run, preview, close, active, subject}: OfficeProps 
   const [feedback, setFeedback] = useState(task.feedback);
   const ref = {id: task.id, revision: task.revision};
   const blocked = busy || !active;
+  const items = task.items ?? [];
+  const total = items.reduce((sum, item) => sum + item.points, 0);
+  const earned = items.reduce((sum, item) => sum + (wrong.includes(item.no) ? 0 : item.points), 0);
+  const labels = new Map(items.map(item => [item.no, kinds[item.type]+' '+item.points+'점 · ']));
 
   async function compare() {
     try {
@@ -54,13 +58,13 @@ function Review({task, busy, run, preview, close, active, subject}: OfficeProps 
     </>}
     <div className="row">
       <strong>오답 표시</strong>
-      {(task.kind === 'choice' || task.kind === 'short') &&
+      {(task.kind === 'choice' || task.kind === 'short' || task.kind === 'mixed') &&
         <button className="secondary" type="button" disabled={blocked} onClick={compare}>정답지와 대조</button>}
       <button type="button" className="secondary" disabled={blocked}
         onClick={() => {setWrong([]); setConfirmed(true); setSuggested(false);}}>모두 정답</button>
     </div>
     <p className="help">{suggested
-      ? '정답지와 대조했어요. 띄어쓰기와 대소문자도 확인하고 오답 표시를 조정해 주세요.'
+      ? '앞뒤 공백과 대소문자를 무시하고 대조했어요. 오답 표시를 확인해 주세요.'
       : '틀린 번호만 체크해 주세요. 틀린 문제가 없으면 모두 정답을 눌러 주세요.'}</p>
     <div className="fields" role="group" aria-label="문항별 제출 답과 오답 선택">
       {task.problems.map(no => <label className="check" key={no}>
@@ -69,11 +73,11 @@ function Review({task, busy, run, preview, close, active, subject}: OfficeProps 
             setConfirmed(true);
             setWrong(e.target.checked ? [...wrong, no].sort((a,b) => a-b) : wrong.filter(n => n !== no));
           }}/>
-        <span style={{overflowWrap:'anywhere'}}>{no}번 · {task.answers[no] || (task.photo_count || task.solution ? '풀이 참조' : '미입력')}</span>
+        <span style={{overflowWrap:'anywhere'}}>{no}번 · {labels.get(no)}{task.answers[no] || (task.photo_count || task.solution ? '풀이 참조' : '미입력')}</span>
       </label>)}
     </div>
     <p aria-live="polite">{confirmed
-      ? `정답 ${task.problems.length - wrong.length} / ${task.problems.length}문제 · ` +
+      ? (total ? `점수 ${earned} / ${total}점 · ` : '') + `정답 ${task.problems.length - wrong.length} / ${task.problems.length}문제 · ` +
         (wrong.length ? '오답 '+problemRanges(wrong)+'번' : '모두 정답')
       : '아직 채점하지 않았어요.'}</p>
     <label>학생·학부모에게 전달할 코멘트

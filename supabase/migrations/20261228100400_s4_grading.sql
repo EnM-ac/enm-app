@@ -2,6 +2,24 @@
 -- the caller. The current assignment revision pins the submission being viewed.
 begin;
 
+-- K5 may reuse this helper only after checking the submission and enrollment.
+-- Whitespace inside an answer remains significant. Missing answers are wrong.
+create function private.office_wrong_numbers(sheet jsonb, submitted jsonb)
+returns integer[] language sql immutable set search_path = '' as $$
+  select array(
+    select (item->>'no')::integer
+    from jsonb_array_elements(sheet->'items') item
+    where not exists (
+      select 1 from jsonb_array_elements_text(
+        case when item->>'type'='choice' then jsonb_build_array(item->'answer') else item->'answer' end
+      ) accepted(value)
+      where lower(regexp_replace(accepted.value,'^[[:space:]]+|[[:space:]]+$','','g'))
+          = lower(regexp_replace(submitted->>(item->>'no'),'^[[:space:]]+|[[:space:]]+$','','g'))
+    ) order by (item->>'no')::integer
+  )
+$$;
+revoke execute on function private.office_wrong_numbers(jsonb,jsonb) from public, anon, authenticated;
+
 create function public.office_grading(action text, payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -45,18 +63,10 @@ begin
   if action='compare' then
     -- Suggestions only. In particular, photo submissions are never auto-graded.
     select * into key_row from private.office_answer_keys where assignment_id=task.id;
-    if not found or key_row.kind not in ('choice','short') then
+    if not found or key_row.kind not in ('choice','short','mixed') then
       raise exception '정답지가 없는 숙제는 직접 채점해 주세요.';
     end if;
-    select array(
-      select (item->>'no')::integer from jsonb_array_elements(key_row.answer_key->'items') item
-      where not exists (
-        select 1 from jsonb_array_elements_text(
-          case when key_row.kind='choice' then jsonb_build_array(item->'answer') else item->'answer' end
-        ) accepted(value)
-        where btrim(accepted.value)=btrim(task.answers->>(item->>'no'))
-      ) order by (item->>'no')::integer
-    ) into incorrect;
+    incorrect := private.office_wrong_numbers(key_row.answer_key,task.answers);
     return jsonb_build_object('wrong',incorrect);
   end if;
 
