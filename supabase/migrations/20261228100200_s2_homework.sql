@@ -4,7 +4,7 @@ begin;
 
 create table private.office_answer_keys (
   assignment_id uuid primary key references private.study_assignments(id) on delete cascade,
-  kind text not null check (kind in ('photo','choice','short')),
+  kind text not null check (kind in ('photo','choice','short','mixed')),
   answer_key jsonb,
   author_id uuid not null references public.staff(id),
   check ((kind = 'photo' and answer_key is null) or
@@ -23,7 +23,7 @@ declare
   n integer;
 begin
   if kind = 'photo' and sheet is null then return; end if;
-  if kind is null or kind not in ('short','choice') or (sheet->'version') is distinct from '1'::jsonb
+  if kind is null or kind not in ('short','choice','mixed') or (sheet->'version') is distinct from '1'::jsonb
      or jsonb_typeof(sheet->'items') is distinct from 'array' then
     raise exception '숙제 유형과 정답지 형식을 확인해 주세요.';
   end if;
@@ -33,10 +33,13 @@ begin
   for n in 1..cardinality(questions) loop
     item := (sheet->'items')->(n - 1);
     if (item->'no') is distinct from to_jsonb(questions[n])
-       or item->>'type' is distinct from kind or (item->'points') is distinct from '1'::jsonb then
-      raise exception '정답지의 문제 번호와 유형을 확인해 주세요.';
+       or coalesce(item->>'type','') not in ('choice','short')
+       or (kind <> 'mixed' and item->>'type' is distinct from kind)
+       or jsonb_typeof(item->'points') is distinct from 'number'
+       or (item->>'points') !~ '^([1-9][0-9]?|100)$' then
+      raise exception '각 문항의 번호와 유형, 배점(1~100점)을 확인해 주세요.';
     end if;
-    if kind = 'choice' then
+    if item->>'type' = 'choice' then
       if jsonb_typeof(item->'answer') is distinct from 'string' or item->>'answer' !~ '^[1-9]$' then
         raise exception '객관식 정답은 1~9 중 하나를 선택해 주세요.';
       end if;
@@ -52,6 +55,17 @@ begin
   end loop;
 end $$;
 revoke execute on function private.office_check_key(text,integer[],jsonb) from public, anon, authenticated;
+
+-- K4 can use this projection after checking enrollment. Never serialize the
+-- original item, even if additional instructor-only fields are added in future.
+create function private.office_question_meta(sheet jsonb)
+returns jsonb language sql immutable set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'no',item->'no','type',item->'type','points',item->'points'
+  ) order by ord),'[]'::jsonb)
+  from jsonb_array_elements(sheet->'items') with ordinality as q(item,ord)
+$$;
+revoke execute on function private.office_question_meta(jsonb) from public, anon, authenticated;
 
 create function public.office_homework(action text, payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -76,6 +90,7 @@ begin
       select jsonb_agg(jsonb_build_object(
         'id',h.id,'enrollment_id',h.enrollment_id,'title',h.title,'instructions',h.instructions,
         'due_at',h.due_at,'problems',h.problems,'kind',coalesce(k.kind,'legacy'),
+        'items',private.office_question_meta(k.answer_key),
         'created_at',h.created_at,'submitted_at',h.submitted_at,'solution',h.solution,
         'answers',h.answers,'photo_count',cardinality(h.photos),'graded_at',h.graded_at,
         'wrong',h.wrong,'feedback',h.feedback,'revision',h.revision
