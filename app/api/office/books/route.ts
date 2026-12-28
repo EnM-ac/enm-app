@@ -1,3 +1,4 @@
+import {sameOfficeOrigin} from '@/lib/office/origin';
 import {NextRequest,NextResponse} from 'next/server';
 import {config} from '@/lib/config';
 import {createClient} from '@/lib/supabase/server';
@@ -10,7 +11,7 @@ const unavailable=()=>problem('교재실 연결을 확인하고 목록을 새로
 
 async function handle(req:NextRequest,write:boolean) {
   if (!config) return unavailable();
-  if (write && req.headers.get('origin')!==req.nextUrl.origin) return problem('요청 출처를 확인해 주세요.',403);
+  if (write && !sameOfficeOrigin(req)) return problem('요청 출처를 확인해 주세요.',403);
   if (write && req.headers.get('content-type')?.split(';')[0]!=='application/json') return problem('요청 형식을 확인해 주세요.',415);
   try {
     const client=await createClient(config);
