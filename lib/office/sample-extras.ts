@@ -1,5 +1,6 @@
 import type {OfficeData} from './model';
 import type {Assignment} from './homework';
+import type {Report} from './reports';
 
 export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
   const assignments:Assignment[]=courses.map((e,i)=>({
@@ -12,7 +13,8 @@ export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
       answers:{1:'2',2:'4',3:'1'}});
   }
   const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1'}));
-  const reports:OfficeData['reports']=[];
+  const reports:Report[]=courses.map(e=>({id:'report'+e.id,student_id:e.student_id,subject:e.subject,period:'week',
+    period_start:new Date(Date.parse(today)-6*86400000).toISOString().slice(0,10),period_end:today,teacher_note:'',published_at:null,revision:1}));
   const notices:OfficeData['notices']=[];
   return {assignments,guardians,reports,notices};
 }
@@ -50,6 +52,10 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
       const task=d.assignments.find(t=>t.id===p.id)!;
       Object.assign(task,{wrong:p.wrong,feedback:p.feedback,graded_at:now,revision:task.revision+1});
       return {ok:true};
+    }
+    case 'note': {
+      const report=d.reports.find(t=>t.id===p.id)!;
+      report.teacher_note=p.teacher_note;report.revision++;return {ok:true};
     }
   }
 }

@@ -1,6 +1,6 @@
 import type {AppData, Enrollment, Staff, Student, Subject} from './ops/types';
 import type {Assignment} from './homework';
-type Report=never;
+import type {Report} from './reports';
 type Notice=never;
 
 export type {Subject, Staff};

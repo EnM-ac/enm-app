@@ -7,6 +7,7 @@ const actions:Record<string,string[]> = {
   office_homework:['assign'],
   office_students:['register','invite','unlink'],
   office_grading:['compare','grade'],
+  office_reports:['note'],
 };
 export function rpcFor(action:string) {
   return Object.entries(actions).find(([,actions])=>actions.includes(action))?.[0];
