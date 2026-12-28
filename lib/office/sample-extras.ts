@@ -45,5 +45,11 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
       return {class_name:s.class_name,code:s.code,token:'f'.repeat(64)};
     }
     case 'unlink': d.guardians=d.guardians.filter(g=>g.id!==p.id);return {ok:true};
+    case 'compare':return {wrong:[2]};
+    case 'grade': {
+      const task=d.assignments.find(t=>t.id===p.id)!;
+      Object.assign(task,{wrong:p.wrong,feedback:p.feedback,graded_at:now,revision:task.revision+1});
+      return {ok:true};
+    }
   }
 }
