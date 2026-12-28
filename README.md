@@ -39,3 +39,9 @@ npm run build
 - DB 변경은 `supabase/migrations/20261228110000_k2_family.sql`이고 F1과 S3 뒤에 적용한다. `supabase/tests/k2_family.sql`은 빈 시험 DB에서만 실행한다.
 - 학생 화면의 데이터 함수는 `private.family_student(auth.uid())`로 학생을 찾는다. 기존 `study_links`에는 이 앱의 학생이 들어가지 않는다.
 - `/preview/family`는 검수용 견본이다. 운영 배포에서는 404다.
+
+## 공지 (K9)
+
+- `/student/notices`, `/parent/notices`: 받은 공지 목록. 누르면 본문이 열린다. 읽기만 한다.
+- 받는 사람은 운영실(S6)이 게시할 때 정한 수강생이다. 그 행이 없는 공지는 아무에게도 보이지 않는다.
+- DB 변경은 `supabase/migrations/20261228120000_k9_notices.sql`(함수 하나)이고 K2 뒤에 적용한다. `supabase/tests/k9_notices.sql`은 빈 시험 DB에서만 실행한다.
