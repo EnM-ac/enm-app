@@ -30,3 +30,7 @@ npm test
 npm run typecheck
 npm run build
 ```
+
+## 선생님 운영실
+
+[운영실 실행과 데이터 전환](docs/office.md) 안내를 확인한다. `/office`가 강사용 시작 주소이며 `/preview/office`에서 가상 데이터로 검수할 수 있다.

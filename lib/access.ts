@@ -1,5 +1,5 @@
 // 역할 이름은 공유 백엔드의 portals('role') 응답과 같다.
-export const roles = ['owner', 'english_lead', 'ops', 'student', 'parent', 'unlinked'] as const;
+export const roles = ['owner', 'english_lead', 'teacher', 'ops', 'student', 'parent', 'unlinked'] as const;
 export type Role = (typeof roles)[number];
 export type Area = 'student' | 'parent';
 export type Tab = {id: string; label: string; empty: string};

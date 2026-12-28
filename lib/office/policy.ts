@@ -1,0 +1,16 @@
+import {allowedSubjects, isAdmin, type Staff} from './model';
+const actions:Record<string,string[]> = {
+  office_core:['session.bulk','session.save','session.attendance','session.makeup','learning.journal.save',
+    'learning.makeup.save','material.create','material.revise','material.submit','material.review',
+    'money.post','money.reverse','billing.invoice.save','billing.payment.link','billing.payment.unlink',
+    'cs.ticket.save','cs.note.add','followup.save','settings.publish','staff.save'],
+};
+export function rpcFor(action:string) {
+  return Object.entries(actions).find(([,actions])=>actions.includes(action))?.[0];
+}
+export const adminMenus = ['staff','payments','cs','settings'];
+export function canVisit(staff:Staff, tab:string, subject?:string|null) {
+  const permitted=allowedSubjects(staff);
+  return permitted.length>0 && (!subject || permitted.some(s=>s===subject))
+    && (!adminMenus.includes(tab) || isAdmin(staff));
+}
