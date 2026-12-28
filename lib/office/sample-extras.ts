@@ -24,6 +24,7 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
     case 'assign':
       for(const enrollment_id of p.enrollment_ids)d.assignments.unshift({
         id:crypto.randomUUID(),title:p.title,instructions:p.instructions,enrollment_id,kind:p.kind,problems:p.problems,
+        items:p.answer_key?.items.map(({no,type,points}: NonNullable<Assignment['items']>[number])=>({no,type,points})) ?? [],
         due_at:p.due_at,created_at:now,submitted_at:null,solution:'',answers:{},photo_count:0,graded_at:null,wrong:[],feedback:'',revision:1});
       return {count:p.enrollment_ids.length};
     case 'register': {
