@@ -21,6 +21,8 @@ S1은 기존 표의 전체 조회와 구 운영실 쓰기 경로를 전담 강�
 
 ## S2 출제
 
+사진 숙제 외에 객관식, 단답형, 혼합형(`mixed`)을 지원한다. F1의 `items`에 문항별 유형(`choice` 또는 `short`)과 배점(기본 1점, 정수 1~100)을 저장한다. `answers`에는 학생 제출만 저장한다. K4에서 수강 권한 확인 후 `private.office_question_meta(answer_key)`를 사용하면 번호, 유형, 배점만 반환한다. 정답률은 맞힌 문항 수 기준이고 점수는 배점을 반영한다.
+
 `office_homework('assign')`이 선택한 수강마다 `private.study_assignments` 행을 추가한다. F1의 version 1 문항 배열은 `private.office_answer_keys`에만 보관한다. 학생 응답에는 정답지와 저장소 경로를 섞지 않는다. K4는 제출 문항 형식을 합의한 서버 함수로만 읽고, K6 출제 알림은 일괄 등록이 커밋된 뒤 한 번만 처리한다. 알림 자체는 K6 범위다.
 
 ## S3 학생과 보호자

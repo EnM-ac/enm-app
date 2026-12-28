@@ -60,3 +60,35 @@ begin
   assert jsonb_array_length(public.study('load')->'assignments')=2;
 end $$;
 reset role;
+
+-- F1 example with an independently weighted short answer.
+set local role authenticated;
+do $$
+declare
+  p jsonb := jsonb_build_object('subject','english','enrollment_ids',jsonb_build_array(pg_temp.f('enrollment_english')),
+    'title','혼합형','instructions','','due_at',now()+interval '1 day',
+    'kind','mixed','problems','[1,2]'::jsonb,'answer_key',
+    '{"version":1,"items":[{"no":1,"type":"choice","answer":"3","points":1},
+      {"no":2,"type":"short","answer":["went","had gone"],"points":2}]}'::jsonb);
+  visible jsonb;
+  bad jsonb;
+begin
+  perform pg_temp.be('english');
+  perform pg_temp.reject('office_homework','assign',p||'{"kind":"choice"}'::jsonb);
+  perform pg_temp.reject('office_homework','assign',p#-'{answer_key,items,1,type}');
+  perform pg_temp.reject('office_homework','assign',p#-'{answer_key,items,0,points}');
+  perform pg_temp.reject('office_homework','assign',jsonb_set(p,'{answer_key,items,0,type}','"photo"'));
+  for bad in select value from jsonb_array_elements('[0,101,-1,1.5,null,"2",true]'::jsonb) loop
+    perform pg_temp.reject('office_homework','assign',jsonb_set(p,'{answer_key,items,1,points}',bad));
+  end loop;
+  assert public.office_homework('assign',p)='{"count":1}'::jsonb;
+  select h into strict visible from jsonb_array_elements(public.office_homework('list')) h where h->>'kind'='mixed';
+  assert visible->'items'='[{"no":1,"type":"choice","points":1},{"no":2,"type":"short","points":2}]'::jsonb;
+  assert visible::text !~ 'answer_key|had gone|went';
+  insert into fixture values('mixed',visible->>'id');
+  perform pg_temp.be('S02');
+  assert public.study('load')::text !~ 'answer_key|had gone|went';
+  perform pg_temp.be('S01');
+  assert not exists(select from jsonb_array_elements(public.study('load')->'assignments') h where h->>'id'=pg_temp.f('mixed'));
+end $$;
+reset role;

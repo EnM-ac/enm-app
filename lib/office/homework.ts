@@ -1,5 +1,7 @@
-export const kinds = {photo: '풀이 사진', choice: '객관식', short: '단답형', legacy: '기존 숙제'};
+export const kinds = {photo: '풀이 사진', choice: '객관식', short: '단답형', mixed: '객관식·단답 혼합', legacy: '기존 숙제'};
 export type Kind = Exclude<keyof typeof kinds, 'legacy'>;
+export type ItemType = 'choice' | 'short';
+export type ItemSettings = Record<number, {type?: ItemType; points?: string}>;
 
 export interface Assignment {
   id: string;
@@ -8,6 +10,7 @@ export interface Assignment {
   instructions: string;
   due_at: string;
   problems: number[];
+  items?: {no: number; type: ItemType; points: number}[];
   kind: keyof typeof kinds;
   created_at: string;
   submitted_at: string | null;
@@ -37,19 +40,24 @@ export function parseDue(raw: string, now: number) {
 }
 
 // F1 정답지 계약. 학생이 입력한 answers와 분리하고 출제 요청에만 포함한다.
-export function answerKey(kind: Kind, numbers: number[], values: Record<number, string>) {
+export function answerKey(kind: Kind, numbers: number[], values: Record<number, string>, settings: ItemSettings = {}) {
   if (kind === 'photo') return null;
   const items = numbers.map(no => {
+    const type = kind === 'mixed' ? settings[no]?.type ?? 'choice' : kind;
+    const points = Number(settings[no]?.points ?? '1');
+    if (!Number.isInteger(points) || points < 1 || points > 100) {
+      throw new Error(`${no}번 배점은 1~100 사이의 정수로 입력해 주세요.`);
+    }
     const value = values[no]?.trim() ?? '';
-    if (kind === 'choice') {
+    if (type === 'choice') {
       if (!/^[1-9]$/.test(value)) throw new Error(`${no}번의 정답을 1~9 중 하나로 선택해 주세요.`);
-      return {no, type: kind, answer: value, points: 1};
+      return {no, type, answer: value, points};
     }
     const answer = value.split('|').map(s => s.trim());
     if (answer.length > 10 || answer.some(s => !s || s.length > 500)) {
       throw new Error(`${no}번 정답을 확인해 주세요. 답은 각각 500자까지, 최대 10개예요.`);
     }
-    return {no, type: kind, answer: [...new Set(answer)], points: 1};
+    return {no, type, answer: [...new Set(answer)], points};
   });
   return {version: 1, items};
 }
