@@ -93,6 +93,7 @@ export default function HomeworkForm({item, config}: {item: HomeworkTask; config
       </div>}
     </>}
     {error && <p role="alert" className="error">{error}</p>}
+    {error && <button type="button" className="plain" disabled={Boolean(busy)} onClick={() => router.refresh()}>숙제 새로 불러오기</button>}
     {item.graded ? <p>채점이 끝나 다시 낼 수 없어요.</p>
       : !item.open ? <p>지금은 제출할 수 없는 숙제예요. 선생님께 물어봐 주세요.</p>
       : <>
