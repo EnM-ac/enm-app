@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {consentItemIds, consentVersion} from '../lib/consent';
+import {consentForm, consentItemIds, consentVersion} from '../lib/consent';
+import {operator} from '../lib/policy';
 import {explain, inviteUrl, outsideKakao, parseInvite, showCode, startUrl, studentLoginCode} from '../lib/family';
 
 const invite = {student: 'S01', class: '중2 A&B반', invite: 'a'.repeat(64)};
@@ -56,4 +57,15 @@ test('화면과 서버의 동의 버전·필수 항목이 같다', () => {
   assert.equal(sql.match(/function private\.consent_version\(\)[\s\S]*?select '([^']+)'/)?.[1], consentVersion);
   const items = sql.match(/function private\.consent_items\(\)[\s\S]*?select array\[([^\]]+)\]/)?.[1];
   assert.deepEqual(items?.split(',').map(item => item.trim().replaceAll("'", '')), [...consentItemIds]);
+});
+
+test('동의에는 알려야 할 네 가지가 있고 미리 체크하지 않는다', () => {
+  const view = readFileSync('components/Consent.tsx', 'utf8');
+  for (const title of ['이용 목적', '수집 항목', '보유 기간', '거부할 권리']) assert.match(view, new RegExp(`<dt>${title}</dt>`));
+  assert.doesNotMatch(view, /checked|defaultChecked/i);
+});
+
+test('운영 정보가 비어 있으면 가입이 열리지 않는다', () => {
+  assert.equal(consentForm === null, operator === null);
+  if (operator) for (const value of Object.values(operator)) assert.ok(value.trim());
 });

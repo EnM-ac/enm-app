@@ -17,5 +17,6 @@ export default async function LoginPage() {
     <p>학부모는 이메일로 로그인해 주세요. 처음이라면 선생님이 보낸 초대 링크로 가입해요.</p>
     <LoginForm config={config}/>
     <InstallGuide/>
+    <Link className="plain" href="/privacy">개인정보 처리방침</Link>
   </Card>;
 }
