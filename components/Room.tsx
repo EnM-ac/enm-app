@@ -1,0 +1,35 @@
+import Link from 'next/link';
+import {ChartNoAxesColumn, ClipboardList, FileText, LogOut, Megaphone, NotebookPen, type LucideIcon} from 'lucide-react';
+import {areaName, menu, type Area, type Tab} from '@/lib/access';
+
+const icons: Record<string, LucideIcon> = {
+  homework: NotebookPen, results: ChartNoAxesColumn, status: ClipboardList, reports: FileText, notices: Megaphone,
+};
+
+/** 역할별 메뉴의 빈 틀. 내용은 K4·K5·K7·K8·K9에서 채운다. */
+export default function Room({area, tab, base = '', switchable, sample = false}: {
+  area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean;
+}) {
+  return <div className="room" data-area={area}>
+    <header>
+      <strong>EnM {areaName[area]}</strong>
+      {switchable && <nav aria-label="화면 전환" className="switch">
+        {(['student', 'parent'] as const).map(a =>
+          <Link key={a} href={`${base}/${a}/${menu[a][0].id}`} aria-current={a === area ? 'true' : undefined}>{areaName[a]}</Link>)}
+      </nav>}
+      {!sample && <form action="/auth/signout" method="post">
+        <button className="icon" aria-label="로그아웃" title="로그아웃"><LogOut size={19}/></button>
+      </form>}
+    </header>
+    {sample && <p className="sample">메뉴 틀 확인용 화면이에요. 로그인하지 않았고 데이터도 없어요.</p>}
+    <main><h1>{tab.label}</h1><p className="empty">{tab.empty}</p></main>
+    <nav aria-label="메뉴" className="tabs">
+      {menu[area].map(item => {
+        const Icon = icons[item.id];
+        return <Link key={item.id} href={`${base}/${area}/${item.id}`} aria-current={item.id === tab.id ? 'page' : undefined}>
+          <Icon size={21} aria-hidden="true"/>{item.label}
+        </Link>;
+      })}
+    </nav>
+  </div>;
+}

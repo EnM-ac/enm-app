@@ -1,0 +1,13 @@
+import {notFound} from 'next/navigation';
+import Room from '@/components/Room';
+import {isArea, tabOf} from '@/lib/access';
+
+export const dynamic = 'force-dynamic';
+
+/** PR 검수용 메뉴 틀. 백엔드를 부르지 않으며 운영 배포에서는 404다. */
+export default async function PreviewPage({params}: {params: Promise<{area: string; tab: string}>}) {
+  const {area, tab: id} = await params;
+  const tab = tabOf(area, id);
+  if (process.env.VERCEL_ENV === 'production' || !isArea(area) || !tab) notFound();
+  return <Room area={area} tab={tab} base="/preview" switchable sample/>;
+}
