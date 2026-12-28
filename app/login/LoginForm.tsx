@@ -1,6 +1,7 @@
 'use client';
 import {useState, type FormEvent} from 'react';
 import type {Config} from '@/lib/config';
+import {keepSignedIn} from '@/lib/family';
 import {createClient} from '@/lib/supabase/browser';
 
 function explain(error: unknown) {
@@ -26,6 +27,7 @@ export default function LoginForm({config}: {config: Config | null}) {
         password: String(form.get('password')),
       });
       if (error) throw error;
+      await keepSignedIn();
       window.location.replace('/');
     } catch (e) {
       setError(explain(e));
@@ -39,6 +41,6 @@ export default function LoginForm({config}: {config: Config | null}) {
     <label>비밀번호<input name="password" type="password" required autoComplete="current-password"/></label>
     {error && <p role="alert" className="error">{error}</p>}
     {!config && <p role="status" className="error">로그인 서버가 아직 연결되지 않았어요.</p>}
-    <button className="button" disabled={busy || !config}>{busy ? '로그인 중…' : '로그인'}</button>
+    <button className="second" disabled={busy || !config}>{busy ? '로그인 중…' : '로그인'}</button>
   </form>;
 }

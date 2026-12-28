@@ -9,5 +9,6 @@ export default async function PreviewPage({params}: {params: Promise<{area: stri
   const {area, tab: id} = await params;
   const tab = tabOf(area, id);
   if (process.env.VERCEL_ENV === 'production' || !isArea(area) || !tab) notFound();
-  return <Room area={area} tab={tab} base="/preview" switchable sample/>;
+  return <Room area={area} tab={tab} base="/preview" switchable sample
+    family={area === 'parent' ? '/preview/family' : undefined}/>;
 }

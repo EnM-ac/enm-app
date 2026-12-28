@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ChartNoAxesColumn, ClipboardList, FileText, LogOut, Megaphone, NotebookPen, type LucideIcon} from 'lucide-react';
+import {ChartNoAxesColumn, ClipboardList, FileText, LogOut, Megaphone, NotebookPen, Users, type LucideIcon} from 'lucide-react';
 import {areaName, menu, type Area, type Tab} from '@/lib/access';
 
 const icons: Record<string, LucideIcon> = {
@@ -7,8 +7,8 @@ const icons: Record<string, LucideIcon> = {
 };
 
 /** 역할별 메뉴의 빈 틀. 내용은 K4·K5·K7·K8·K9에서 채운다. */
-export default function Room({area, tab, base = '', switchable, sample = false}: {
-  area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean;
+export default function Room({area, tab, base = '', switchable, sample = false, family}: {
+  area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean; family?: string;
 }) {
   return <div className="room" data-area={area}>
     <header>
@@ -17,6 +17,7 @@ export default function Room({area, tab, base = '', switchable, sample = false}:
         {(['student', 'parent'] as const).map(a =>
           <Link key={a} href={`${base}/${a}/${menu[a][0].id}`} aria-current={a === area ? 'true' : undefined}>{areaName[a]}</Link>)}
       </nav>}
+      {family && <Link className="icon" href={family} aria-label="자녀 관리" title="자녀 관리"><Users size={19}/></Link>}
       {!sample && <form action="/auth/signout" method="post">
         <button className="icon" aria-label="로그아웃" title="로그아웃"><LogOut size={19}/></button>
       </form>}
