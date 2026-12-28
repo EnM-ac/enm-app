@@ -6,7 +6,9 @@ import {consentForm} from '@/lib/consent';
 import {explain, family, inviteUrl, keepSignedIn, parseInvite, type Invite} from '@/lib/family';
 import {createClient} from '@/lib/supabase/browser';
 
-export default function JoinForm({config, signedIn}: {config: Config | null; signedIn: boolean}) {
+export default function JoinForm({config, signedIn: initial}: {config: Config | null; signedIn: boolean}) {
+  // 가입은 됐는데 자녀 연결에서 거절되면, 다시 누를 때 연결만 한다.
+  const [signedIn, setSignedIn] = useState(initial);
   const [invite, setInvite] = useState<Invite | null>(null);
   const [link, setLink] = useState<string>();
   const [checked, setChecked] = useState(false);
@@ -58,6 +60,7 @@ export default function JoinForm({config, signedIn}: {config: Config | null; sig
           }
         }
         await keepSignedIn();
+        setSignedIn(true);
       }
       await family(config, 'join', {...invite, child_name: form.get('child_name'), consent: {version: consentForm.version, items: form.getAll('consent')}});
       window.location.replace('/family');
