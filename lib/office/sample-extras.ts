@@ -14,10 +14,40 @@ export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
       answers:{1:'2',2:'4',3:e.subject==='english'?' WENT ':'12'}});
   }
   const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1'}));
-  const reports:Report[]=courses.map(e=>({id:'report'+e.id,student_id:e.student_id,subject:e.subject,period:'week',
-    period_start:new Date(Date.parse(today)-6*86400000).toISOString().slice(0,10),period_end:today,teacher_note:'',published_at:null,revision:1}));
+  const reports = sampleReports(courses,today);
   const notices:OfficeData['notices']=[];
   return {assignments,guardians,reports,notices};
+}
+
+// K8과 같이 같은 기간에는 학생당 한 건만 만든다.
+export function sampleReports(courses: Pick<OfficeData['enrollments'][number], 'student_id' | 'subject'>[], today: string) {
+  const grouped = new Map<string, Set<'english' | 'math'>>();
+  for (const {student_id, subject} of courses) {
+    const subjects = grouped.get(student_id) ?? new Set<'english' | 'math'>();
+    subjects.add(subject);
+    grouped.set(student_id, subjects);
+  }
+  const day = new Date(today + 'T00:00:00Z');
+  const sunday = day.getTime() - (day.getUTCDay() || 7) * 86400000;
+  const monthEnd = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 0);
+  const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const reports: Report[] = [];
+  for (const [student_id, subjects] of grouped) {
+    for (const period of ['week', 'month'] as const) {
+      const end = date(period === 'week' ? sunday : monthEnd);
+      const scale = period === 'week' ? 1 : 4;
+      reports.push({
+        id: 'report-' + student_id + '-' + period, student_id, subject: subjects.size === 1 ? [...subjects][0] : null,
+        period, period_start: period === 'week' ? date(sunday - 6 * 86400000) : end.slice(0, 8) + '01', period_end: end,
+        published_at: end + 'T13:30:00Z', revision: 1, teacher_note: '',
+        subjects: Object.fromEntries([...subjects].map(subject => [subject, {
+          assigned: 5 * scale, submitted: 4 * scale, graded: 3 * scale, late: scale,
+          questions: 20 * scale, correct: (subject === 'math' ? 15 : 18) * scale, earned: 8 * scale, total: 10 * scale,
+        }])),
+      });
+    }
+  }
+  return reports;
 }
 
 export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
