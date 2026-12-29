@@ -11,7 +11,7 @@ export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
     assignments.push({...assignments[i], id:'review'+e.id,title:'지난 시간 복습',submitted_at:today+'T04:00:00Z',
       answers:{1:'2',2:'4',3:'1'}});
   }
-  const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1'}));
+  const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1',consented:true,login_ready:true}));
   const reports:OfficeData['reports']=[];
   const notices:OfficeData['notices']=[];
   return {assignments,guardians,reports,notices};
@@ -44,6 +44,15 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
     case 'invite': {
       const s=d.students.find(s=>s.id===p.student_id)!;
       return {class_name:s.class_name,code:s.code,token:'f'.repeat(64)};
+    }
+    case 'reissue': {
+      if (!['owner','ops'].includes(d.currentStaff.role) || !d.currentStaff.active ||
+        !d.guardians.some(g=>g.student_id===p.student_id && g.consented && g.login_ready) ||
+        !d.students.some(s=>s.id===p.student_id && s.status==='active') ||
+        !d.enrollments.some(e=>e.student_id===p.student_id && e.status==='active')) {
+        throw new Error('수강 상태와 학부모 연결을 확인해 주세요.');
+      }
+      return {login_code:crypto.randomUUID().slice(0,8).toUpperCase()+'99'};
     }
     case 'unlink': d.guardians=d.guardians.filter(g=>g.id!==p.id);return {ok:true};
   }

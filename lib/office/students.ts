@@ -23,6 +23,17 @@ export function parentInviteUrl(origin: string, invitation: ParentInvite): strin
   return url.href;
 }
 
+// K2 로그인 코드는 S01 형태의 학생 관리 번호와 다른 값이다.
+// 교사용 앱이 가입 앱보다 먼저 배포돼도 K2 프래그먼트 계약을 지킨다.
+export function studentAccess(origin: string, code: unknown) {
+  if (typeof code !== 'string' || !/^[0-9A-HJKMNP-TV-Z]{10}$/.test(code)) {
+    throw new Error('로그인 코드를 확인하지 못했어요. 다시 발급하기 전에 연결 상태를 확인해 주세요.');
+  }
+  const url = new URL('/start', origin);
+  url.hash = new URLSearchParams({code}).toString();
+  return {display: code.slice(0,5) + '-' + code.slice(5), url: url.href};
+}
+
 /** 표시용 목록. 권한 경계는 서버의 학생·수강 조회와 office_students에서 적용한다. */
 export function subjectStudents<S extends Pick<Student, 'id'>, E extends Pick<Enrollment, 'student_id' | 'subject' | 'status'>>(
   students: S[], enrollments: E[], subject: Subject, admin: boolean,

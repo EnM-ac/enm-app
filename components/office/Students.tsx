@@ -1,8 +1,8 @@
 'use client';
 
-import {useState, type FormEvent} from 'react';
+import {useEffect, useState, type FormEvent} from 'react';
 import type {OfficeProps} from '@/lib/office/model';
-import {parentInviteUrl, studentCode, subjectStudents} from '@/lib/office/students';
+import {parentInviteUrl, studentAccess, studentCode, subjectStudents} from '@/lib/office/students';
 
 const names = {math: '수학', english: '영어'};
 const statusLabels = {active: '수강 중', paused: '휴원', ended: '종료'};
@@ -90,31 +90,71 @@ function Registration({data, subject, busy, run, entry, close}: OfficeProps & {e
 }
 
 function Guardians({student, data, run, busy, preview}: OfficeProps & {student: NonNullable<Entry['student']>}) {
-  const [link, setLink] = useState('');
+  const [inviteLink, setInviteLink] = useState('');
+  const [access, setAccess] = useState<ReturnType<typeof studentAccess> | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState('');
   const linked = data.guardians.filter(g => g.student_id === student.id);
-  const ready = student.code && student.class_name && student.status === 'active'
-    && data.enrollments.some(e => e.student_id === student.id && e.status === 'active');
+  const active = student.status === 'active' && data.enrollments.some(e => e.student_id === student.id && e.status === 'active');
+  const canInvite = active && !!student.code && !!student.class_name;
+  const consented = linked.some(g => g.consented);
+  const canIssue = active && linked.some(g => g.consented && g.login_ready);
+
+  function clear() {
+    setConfirming(false);
+    setAccess(null);
+    setInviteLink('');
+    setMessage('');
+  }
+
+  // The plaintext is confined to the open card. Hide it when the app leaves the foreground.
+  useEffect(() => {
+    if (!access && !inviteLink) return;
+    const hide = () => { if (document.hidden) clear(); };
+    const timeout = window.setTimeout(clear, 120000);
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('pagehide', clear);
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('pagehide', clear);
+    };
+  }, [access, inviteLink]);
 
   async function invite() {
-    if (busy || !window.confirm('새 링크를 발급하면 이 학생의 이전 초대 링크는 사용할 수 없어요. 발급할까요?')) return;
-    setMessage('');
-    setLink('');
+    if (busy || !canInvite || !window.confirm('새 링크를 발급하면 이 학생의 이전 초대 링크는 사용할 수 없어요. 발급할까요?')) return;
+    clear();
     try {
       const result = await run('invite', {student_id: student.id});
-      setLink(parentInviteUrl(window.location.origin, result));
+      setInviteLink(parentInviteUrl(window.location.origin, result));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '링크를 발급하지 못했어요.');
     }
   }
 
+  async function reissue() {
+    if (!confirming || !canIssue || busy) return;
+    clear();
+    try {
+      const result = await run('reissue', {student_id: student.id});
+      setAccess(studentAccess(window.location.origin, result?.login_code));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : '학생 로그인 코드를 확인하지 못했어요.');
+    }
+  }
+
   async function unlink(id: string) {
     if (busy || !window.confirm('이 보호자와 학생의 연결을 해제하고 기존 초대 링크를 무효화할까요?')) return;
+    clear();
     try {
       await run('unlink', {id});
       setMessage('연결을 해제했어요.');
-      setLink('');
     } catch { /* 오류는 운영실에서 표시한다. */ }
+  }
+
+  async function copy(value: string, title: string) {
+    try { await navigator.clipboard.writeText(value); setMessage(title+' 복사 완료'); }
+    catch { setMessage('복사할 내용을 직접 선택해 주세요.'); }
   }
 
   return <div className="stack">
@@ -122,25 +162,45 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
     {linked.length === 0 && <p>아직 연결된 학부모가 없어요.</p>}
     {linked.map(g => <div className="row" key={g.id}>
       <span>{g.label}</span>
+      <span className="pill">{g.consented ? '동의 완료' : '동의 필요'}</span>
       <button className="danger" disabled={busy} onClick={() => unlink(g.id)}>연결 해제</button>
     </div>)}
     <div className="row">
-      <button className="secondary" disabled={busy || !ready} onClick={invite}>학부모 초대 링크 발급</button>
-      <button className="secondary" disabled>학생 로그인 코드 재발급</button>
+      <button className="secondary" disabled={busy || !canInvite} onClick={invite}>학부모 초대 링크 발급</button>
+      <button className="secondary" disabled={busy || !canIssue || confirming}
+        onClick={() => {clear(); setConfirming(true);}}>학생 로그인 코드 재발급</button>
     </div>
-    {!ready && <p className="help">학생 코드와 반이 등록된 재원생이 수강 중일 때 발급할 수 있어요.</p>}
-    <p className="help">학부모 가입과 학생 로그인 코드 재발급은 준비 중이에요. 아직 링크를 보내지 마세요.</p>
-    {link && <>
-      <label>{preview ? '연습용 링크' : '학부모 초대 링크'}<input readOnly type="text" value={link} onFocus={e => e.currentTarget.select()}/></label>
-      <p className="help">유효기간이 없고 이 화면에서만 확인할 수 있어요. 공개된 곳에 공유하지 마세요.</p>
+    {!canInvite && <p className="help">학생 코드와 반이 등록된 재원생이 수강 중일 때 초대할 수 있어요.</p>}
+    {active && !canIssue && <p className="help">{consented ? '학생 코드 로그인 연동을 준비하고 있어요.' :
+      '학부모가 자녀를 연결하고 동의를 마치면 학생 로그인 코드를 재발급할 수 있어요.'}</p>}
+    {confirming && canIssue && <div className="item stack" role="group" aria-label="로그인 코드 변경 확인">
+      <strong>{student.code} 학생의 로그인 코드를 바꿀까요?</strong>
+      <p>이전 코드는 즉시 사용할 수 없고, 이 학생이 로그인한 모든 기기에서 로그아웃돼요.</p>
       <div className="row">
-        <button className="secondary" onClick={async () => {
-          try { await navigator.clipboard.writeText(link); setMessage('링크를 복사했어요.'); }
-          catch { setMessage('링크를 직접 선택해 복사해 주세요.'); }
-        }}>링크 복사</button>
-        <button className="secondary" onClick={() => {setLink(''); setMessage('');}}>링크 숨기기</button>
+        <button className="secondary" onClick={clear}>취소</button>
+        <button className="primary" disabled={busy} onClick={reissue}>새 코드 발급</button>
+      </div>
+    </div>}
+    {inviteLink && canInvite && <>
+      <label>{preview ? '연습용 초대 링크' : '학부모 초대 링크'}<input readOnly type="text" value={inviteLink} onFocus={e => e.currentTarget.select()}/></label>
+      <p className="help">초대 링크는 만료되지 않아요. 가입이 열린 뒤 학부모에게만 전달하고, 카카오톡에서 받았다면 Safari나 Chrome으로 열도록 안내해 주세요.</p>
+      <div className="row">
+        <button className="secondary" onClick={() => copy(inviteLink, '초대 링크')}>초대 링크 복사</button>
+        <button className="secondary" onClick={clear}>링크 숨기기</button>
       </div>
     </>}
+    {access && canIssue && <div className="item stack">
+      <label>{preview ? '연습용 로그인 코드' : '새 학생 로그인 코드'}
+        <input aria-live="polite" readOnly autoComplete="off" spellCheck={false} value={access.display}
+          onFocus={e => e.currentTarget.select()} style={{fontSize:22,fontWeight:700,letterSpacing:'0.08em'}}/>
+      </label>
+      <p className="help">{preview ? '연습용 코드는 로그인에 쓸 수 없어요.' : '학생 또는 연결된 학부모에게만 알려 주세요.'} 화면을 벗어나거나 2분이 지나면 표시가 사라져요.</p>
+      <div className="row">
+        <button className="secondary" onClick={() => copy(access.display, '코드')}>코드 복사</button>
+        <button className="secondary" onClick={() => copy(access.url, '로그인 링크')}>로그인 링크 복사</button>
+        <button className="secondary" onClick={clear}>코드 숨기기</button>
+      </div>
+    </div>}
     {message && <p role="status">{message}</p>}
   </div>;
 }
