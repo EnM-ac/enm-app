@@ -1,12 +1,13 @@
 /* 파랑(--tone)은 누를 곳, 초록(--ok)은 완료·정답, 빨강(--bad)은 지남·오답·오류에만 쓴다. */
 :root{color-scheme:light;--bg:#f2f4f7;--card:#ffffff;--line:#e3e7ec;--text:#191f28;--soft:#5f6b7a;--tone:#1a5ce6;--on-tone:#ffffff;
-  --ok:#0a7a4b;--ok-bg:#d9f2e4;--bad:#c8321f;--bad-bg:#fdeeeb;--edge:#7a8696;--fill:#eceff3;--ink:#1c1b19;--soon:#fdb200;--late:#ff6f5c}
+  --ok:#0a7a4b;--ok-bg:#d9f2e4;--bad:#c8321f;--bad-bg:#fdeeeb;--edge:#7a8696;--fill:#eceff3;--ink:#1c1b19;--soon:#fdb200;--late:#ff6f5c;
+  --swap:#e3e7ec;--swap-text:#4f5a68;--swap-on:#ffffff}
 /* 운영 화면(components/office)은 원래 색과 글꼴을 그대로 쓴다. */
 :root:has(.office){color-scheme:dark;--bg:#0b1020;--card:#131b2f;--line:#2a3851;--text:#f1f4fc;--soft:#a5b3ca;--tone:#b8abff;--on-tone:#0f1527;--bad:#ffb4b4;--edge:#5a6a87}
 :root:has(.office) body{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 /* 임박하거나 지난 숙제가 있는 학생 숙제 화면은 전체가 먹색이다. 다른 바탕색 규칙보다 항상 뒤에 둔다. */
 :root:has([data-due=soon]),:root:has([data-due=late]){color-scheme:dark;--bg:#1c1b19;--card:#2a2927;--line:#3b3936;--text:#f7f5f0;--soft:#b5b0a7;--tone:#f7f5f0;--on-tone:#1c1b19;
-  --ok:#6fd6a5;--ok-bg:#23392e;--bad:#ff8f80;--bad-bg:#3b3936;--edge:#8f8a80;--fill:#3b3936}
+  --ok:#6fd6a5;--ok-bg:#23392e;--bad:#ff8f80;--bad-bg:#3b3936;--edge:#8f8a80;--fill:#3b3936;--swap:#3b3936;--swap-text:#c9c5bd;--swap-on:#5a564f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;word-break:keep-all}
 a{color:inherit;text-decoration:none}
@@ -77,6 +78,52 @@ a.plain{display:flex;align-items:center}
 .entry .state{justify-self:end}
 .state[data-tone=done]{color:var(--ok)}
 .state[data-tone=late]{color:var(--bad)}
+[data-subject=math]{background:#e9e4fb;color:#51389c}
+[data-subject=english]{background:#ffe8c7;color:#8a4b00}
+.topic{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;font-weight:700}
+.board{display:grid;gap:16px;min-width:0}
+.swap{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:var(--swap);border-radius:15px}
+.swap a{display:grid;place-items:center;min-height:44px;border-radius:11px;color:var(--swap-text);font-weight:700;font-size:15px}
+.swap a[aria-current]{background:var(--swap-on);color:var(--text)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);margin:0 -6px}
+.days>*{display:grid;justify-items:center;align-content:center;gap:3px;min-height:66px;color:var(--soft)}
+.days a{color:var(--text)}
+.days small{font-size:13px;color:var(--soft)}
+.days b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:17px}
+.days span b{font-weight:500}
+.days [aria-current] b{background:var(--text);color:var(--bg);font-weight:700}
+.stops{margin:0;padding:0;list-style:none}
+.stops li{position:relative;scroll-margin-top:12px}
+.stops li::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:3px;background:var(--line)}
+.stops li:first-child::before{top:50%}
+.stops li:last-child::before{bottom:50%}
+.stops a{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:11px 0;overflow-wrap:anywhere}
+.stops a[data-urgent]{margin:6px -8px;padding:11px 12px 11px 8px;border-radius:20px}
+.stops .topic{width:51px;height:62px;border-radius:26px}
+.stops small,.handed small,.todo li>span small{display:block;color:var(--soft);font-size:14px}
+.stops small .state{display:inline-block;font-size:inherit}
+.stops b{font-size:17px}
+.stops svg{color:var(--edge)}
+.stops [data-urgent] svg{color:var(--text)}
+.handed ul,.todo ul{margin:0;padding:0;list-style:none}
+.handed h2,.todo h3{margin:8px 0;font-size:16px}
+.handed li{scroll-margin-top:12px}
+.handed a{display:flex;align-items:center;gap:13px;min-height:44px;padding:8px 0;overflow-wrap:anywhere}
+.handed b{color:var(--soft)}
+.handed .mark{flex:none;width:26px;height:26px;border-radius:50%}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:0;padding:16px 14px;list-style:none;background:var(--card);border-radius:20px}
+.week li{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0}
+.week small{font-size:13px;color:var(--soft)}
+.week b{min-width:32px;padding:0 5px;border-radius:9px;text-align:center}
+.week [aria-current] b{background:var(--ink);color:#fff}
+.cell{display:grid;place-items:center;width:100%;max-width:44px;aspect-ratio:1;border-radius:11px;font-size:14px;font-weight:700}
+.cell:not([data-subject]){background:var(--bg)}
+.cell[data-done]{background:var(--ok);color:var(--on-tone)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.legend>span{display:flex;align-items:center;gap:6px}
+.legend .cell{width:26px;border-radius:8px;font-size:12px}
+.todo ul:not(.notices){display:grid;gap:9px}
+.todo li[data-urgent]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;padding:14px 16px;border-radius:20px;overflow-wrap:anywhere}
 /* 급한 숙제: 먹색 화면에서는 노랑·빨강 바탕에 먹색 글자, 밝은 화면에서는 먹색 바탕에 노랑·빨강 글자.
    안쪽 글자가 변수를 따로 읽으므로 변수째 바꾼다. --tone은 초점 테두리가 쓰므로 그대로 둔다. */
 [data-urgent=soon]{--hot:var(--soon)}
@@ -84,7 +131,10 @@ a.plain{display:flex;align-items:center}
 .room [data-urgent]{--text:#f7f5f0;--soft:#b5b0a7;--bad:#ff6f5c;background:var(--ink);color:var(--text)}
 .room [data-urgent] .state{color:var(--hot)}
 .room [data-due] [data-urgent]{--text:var(--ink);--soft:var(--ink);--bad:var(--ink);background:var(--hot)}
+.room [data-urgent] .topic{background:var(--hot);color:var(--ink)}
+.room .cell[data-urgent]{color:var(--hot)}
 .room [data-due] [data-urgent] .state{color:var(--ink)}
+.room [data-due] [data-urgent] .topic{background:var(--ink);color:var(--hot)}
 .children{flex-wrap:wrap}
 .children a{flex:1 1 auto;text-align:center;overflow-wrap:anywhere}
 .child-name{margin:0;font-size:19px;overflow-wrap:anywhere}
@@ -115,6 +165,8 @@ a.plain{display:flex;align-items:center}
 .tabs{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{flex:1;max-width:226px;min-height:62px;display:grid;place-content:center;justify-items:center;gap:3px;font-size:12px;color:var(--soft)}
 .tabs a[aria-current]{color:var(--tone);font-weight:700}
+:root:has([data-due=soon]) .days [aria-current] b{background:var(--soon);color:var(--ink)}
+:root:has([data-due=late]) .days [aria-current] b{background:var(--late);color:var(--ink)}
 :root:has([data-due=soon]) .tabs a[aria-current]{color:var(--soon)}
 :root:has([data-due=late]) .tabs a[aria-current]{color:var(--late)}
 

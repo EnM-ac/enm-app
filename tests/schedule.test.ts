@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seoulDay, type HomeworkItem} from '../lib/homework';
-import {dueAll, schedule, urgentFirst, weekOf} from '../lib/schedule';
+import {dueAll, schedule, urgentFirst, weekDays, weekOf} from '../lib/schedule';
 
 const at = (value: string) => Date.parse(`${value}+09:00`);
 const now = at('2026-12-31T12:00:00'); // 목요일
@@ -17,6 +17,13 @@ test('이번 주는 서울 시각으로 월요일부터 일요일까지다', () 
   assert.deepEqual(weekOf(at('2027-01-03T23:59:00')), week);
   assert.deepEqual(weekOf(at('2026-12-28T00:00:00')), week);
   assert.equal(weekOf(at('2027-01-04T00:00:00'))[0], week[0] + 7);
+});
+
+test('요일 줄은 해가 바뀌어도 날짜와 오늘이 맞다', () => {
+  const days = weekDays(now);
+  assert.equal(days.map(d => `${d.name}${d.date}`).join(' '), '월28 화29 수30 목31 금1 토2 일3');
+  assert.deepEqual(days.filter(d => d.today).map(d => d.name), ['목']);
+  assert.equal(weekDays(at('2027-01-01T00:00:00')).find(d => d.today)?.date, 1);
 });
 
 test('화면 전체 상태는 임박이 먼저이고, 닫힌 숙제는 세지 않는다', () => {

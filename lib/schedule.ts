@@ -6,6 +6,10 @@ export function weekOf(now: number) {
   return Array.from({length: 7}, (_, i) => today - (today + 3) % 7 + i);
 }
 
+/** 이번 주 요일 이름과 날짜 숫자. 서울 일수를 그대로 UTC 날짜로 읽는다. */
+export const weekDays = (now: number) => weekOf(now).map((day, i) =>
+  ({day, name: '월화수목금토일'[i], date: new Date(day * 86_400_000).getUTCDate(), today: day === seoulDay(now)}));
+
 /** 학생 숙제 화면 전체의 상태. 임박이 하나라도 있으면 임박이다. */
 export function dueAll(items: DueItem[], now: number): Due | undefined {
   const all = items.map(item => dueOf(item, now));
