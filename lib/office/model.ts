@@ -14,7 +14,7 @@ type Profile = {code:string;class_name:string;under_14:boolean|null};
 export interface OfficeData extends AppData {
   students:(Student & Profile)[];
   enrollments:(Enrollment & Profile & {name:string;grade:string})[];
-  guardians:{id:string; student_id:string; label:string}[];
+  guardians:{id:string; student_id:string; label:string; consented:boolean; login_ready:boolean}[];
   assignments:Assignment[];
   reports:Report[];
   notices:Notice[];

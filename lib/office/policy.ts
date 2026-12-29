@@ -5,9 +5,9 @@ const actions:Record<string,string[]> = {
     'money.post','money.reverse','billing.invoice.save','billing.payment.link','billing.payment.unlink',
     'cs.ticket.save','cs.note.add','followup.save','settings.publish','staff.save'],
   office_homework:['assign'],
-  office_students:['register','invite','unlink'],
   office_grading:['compare','grade'],
   office_reports:['note'],
+  office_students:['register','invite','unlink','reissue'],
 };
 export function rpcFor(action:string) {
   return Object.entries(actions).find(([,actions])=>actions.includes(action))?.[0];
@@ -17,4 +17,9 @@ export function canVisit(staff:Staff, tab:string, subject?:string|null) {
   const permitted=allowedSubjects(staff);
   return permitted.length>0 && (!subject || permitted.some(s=>s===subject))
     && (!adminMenus.includes(tab) || isAdmin(staff));
+}
+
+// A student-code session has no email, so /office would send it back to login.
+export function officeLoginDestination(role: import('../access').Role) {
+  return ['owner', 'ops', 'teacher', 'english_lead'].includes(role) ? '/office' : '/';
 }

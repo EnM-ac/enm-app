@@ -55,8 +55,20 @@ declare request jsonb := jsonb_build_object('id',pg_temp.f('guardian_S03'));
 begin
   perform pg_temp.be('math');
   perform pg_temp.reject('office_students','unlink',request);
+  perform pg_temp.reject('office_students','reissue',jsonb_build_object('student_id',pg_temp.f('student_S03')));
+  perform pg_temp.be('parent');
+  perform pg_temp.reject('office_students','reissue',jsonb_build_object('student_id',pg_temp.f('student_S03')));
   perform pg_temp.be('admin');
+  assert exists(select from jsonb_array_elements(public.office_students('guardians')) g
+    where g->>'id'=pg_temp.f('guardian_S03') and g->'consented'='true'::jsonb
+      and not g ?| array['user_id','login_code','token']);
+  if to_regprocedure('public.family(text,jsonb)') is null then
+    perform pg_temp.reject('office_students','reissue',jsonb_build_object('student_id',pg_temp.f('student_S03')));
+  else
+    assert (public.office_students('reissue',jsonb_build_object('student_id',pg_temp.f('student_S03')))->>'login_code') ~ '^[0-9A-HJKMNP-TV-Z]{10}$';
+  end if;
   perform public.office_students('unlink',request);
+  perform pg_temp.reject('office_students','reissue',jsonb_build_object('student_id',pg_temp.f('student_S03')));
   assert jsonb_array_length(public.office_students('guardians'))=1, 'unrelated guardian link changed';
 end $$;
 reset role;

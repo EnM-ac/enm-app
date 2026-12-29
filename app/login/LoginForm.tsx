@@ -10,7 +10,7 @@ function explain(error: unknown) {
   return '로그인하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.';
 }
 
-export default function LoginForm({config, destination = '/'}: {config: Config | null; destination?: '/' | '/office'}) {
+export default function LoginForm({config}: {config: Config | null}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -26,7 +26,7 @@ export default function LoginForm({config, destination = '/'}: {config: Config |
         password: String(form.get('password')),
       });
       if (error) throw error;
-      window.location.replace(destination);
+      window.location.replace('/');
     } catch (e) {
       setError(explain(e));
       setBusy(false);
