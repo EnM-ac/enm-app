@@ -7,7 +7,7 @@ export function ReportBoard({items, current, base, results}: {items: ChildReport
   return <>
     <ChildPicker items={items} current={current} base={base}/>
     {current.reports.length ? <>
-      <p>숫자는 발행할 때 기준이에요. 그 뒤에 고친 채점은 제출 현황에서 볼 수 있어요.</p>
+      <p>숫자는 발행할 때 기준이에요. 그 뒤에 내거나 채점한 숙제는 제출 현황에서 볼 수 있어요.</p>
       {current.reports.map(report => {
         const lines = linesOf(report);
         return <article key={report.id} className="notice report">
