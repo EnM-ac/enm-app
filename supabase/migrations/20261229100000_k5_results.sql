@@ -82,6 +82,7 @@ exception
 end $$;
 
 -- 채점이 끝난 숙제만 보여 준다. 같은 숙제를 아직 내지 않은 친구가 있을 수 있어 정답은 싣지 않는다.
+-- 자녀 이름(실명)은 연결된 학부모에게만 준다. 학생 기기에는 비워 둔다.
 -- 점수는 저장하지 않고 배점과 오답 번호로 계산한다. 선생님이 채점을 고치면 점수도 바뀐다.
 create function public.family_results(result uuid default null) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -99,7 +100,7 @@ begin
 
   return coalesce((select jsonb_agg(x.item order by x.graded_at desc,x.id) from (
     select a.id,a.graded_at,jsonb_build_object('id',a.id,'title',a.title,'subject',e.subject,
-        'child',case when is_parent then coalesce(nullif(p.nickname,''),p.code) end,
+        'child',case when is_parent then t.name end,
         'submitted_at',a.submitted_at,'graded_at',a.graded_at,
         'count',cardinality(a.problems),'correct',cardinality(a.problems)-cardinality(a.wrong),
         'earned',s.earned,'total',s.total,'commented',a.feedback ~ '[^[:space:]]')
@@ -108,7 +109,6 @@ begin
     from private.study_assignments a
     join public.enrollments e on e.id=a.enrollment_id
     join public.students t on t.id=e.student_id
-    left join private.student_profiles p on p.student_id=t.id
     left join private.office_answer_keys k on k.assignment_id=a.id
     cross join lateral (
       select sum((q->>'points')::integer) as total,

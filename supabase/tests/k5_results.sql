@@ -76,6 +76,7 @@ do $$ declare got jsonb; msg text; begin
     ||public.family_homework('get',jsonb_build_object('id',pg_temp.f('섞임')))::text
     ||public.family_homework('get',jsonb_build_object('id',pg_temp.f('안 냄')))::text) !~* '비밀정답|secret|which', '정답이 새어 나감';
   assert pg_temp.result('남의 것')='[]'::jsonb;
+  assert (got::text||pg_temp.result('섞임')::text) not like '%테스트학생%', '학생 기기에는 실명을 주지 않는다';
   perform pg_temp.be('G2');
   perform pg_temp.send('남의 것',1,'{"1":"1"}');
   assert pg_temp.result('남의 것')->0->>'earned'='0' and pg_temp.result('섞임')='[]'::jsonb;
@@ -101,7 +102,7 @@ do $$ declare got jsonb; begin
   -- 학부모는 연결된 자녀만 본다. 남의 결과와 없는 결과는 똑같이 빈 목록이다.
   perform pg_temp.be('P1');
   got := public.family_results();
-  assert jsonb_array_length(got)=3 and got->0->>'child'='S01' and pg_temp.result('섞임')->0->>'earned'='5';
+  assert jsonb_array_length(got)=3 and got->0->>'child'='테스트학생1' and pg_temp.result('섞임')->0->>'earned'='5';
   assert pg_temp.result('섞임')::text !~* '비밀정답|secret|which', '학부모에게도 정답은 싣지 않는다';
   assert pg_temp.result('남의 것')='[]'::jsonb and public.family_results(gen_random_uuid())='[]'::jsonb;
   perform pg_temp.be('P2'); assert jsonb_array_length(public.family_results())=1 and pg_temp.result('섞임')='[]'::jsonb;

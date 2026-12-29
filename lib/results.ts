@@ -2,7 +2,7 @@ import type {HomeworkItem, Question} from './homework';
 
 export type ResultItem = {
   id: string; title: string; subject: HomeworkItem['subject']; submitted_at: string; graded_at: string;
-  /** 학부모 화면에서만 채워진다. */
+  /** 자녀 이름(실명). 학부모 화면에서만 채워진다. */
   child: string | null;
   count: number; correct: number;
   /** 배점이 있는 답 입력형만 점수가 있다. 사진 숙제는 맞은 문제 수만 보여 준다. */

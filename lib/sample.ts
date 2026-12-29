@@ -30,7 +30,7 @@ export const sampleHomework: HomeworkTask[] = [
 
 /** 검수용 가짜 결과. */
 export function sampleResults(area: Area): ResultTask[] {
-  const child = area === 'parent' ? '초록별' : null;
+  const child = area === 'parent' ? '테스트학생1' : null;
   return [
     {id: '3', title: '연립방정식 적용', subject: 'math', submitted_at: '2026-12-26T11:20:00Z', graded_at: '2026-12-26T11:20:00Z', child,
       count: 2, correct: 1, earned: 1, total: 2, commented: true, problems: [1, 2], wrong: [2],
