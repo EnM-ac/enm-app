@@ -2,7 +2,7 @@
 
 import {useState, type FormEvent} from 'react';
 import type {OfficeProps} from '@/lib/office/model';
-import {kinds, kst, problemRanges, type Assignment} from '@/lib/office/homework';
+import {hasFeedback, kinds, problemRanges, scoreText, submissionText, type Assignment} from '@/lib/office/homework';
 
 function Photo({src, number}: {src: string; number: number}) {
   const [failed, setFailed] = useState(false);
@@ -24,8 +24,6 @@ function Review({task, busy, run, preview, close, active, subject}: OfficeProps 
   const ref = {id: task.id, revision: task.revision};
   const blocked = busy || !active;
   const items = task.items ?? [];
-  const total = items.reduce((sum, item) => sum + item.points, 0);
-  const earned = items.reduce((sum, item) => sum + (wrong.includes(item.no) ? 0 : item.points), 0);
   const labels = new Map(items.map(item => [item.no, kinds[item.type]+' '+item.points+'점 · ']));
 
   async function compare() {
@@ -77,7 +75,7 @@ function Review({task, busy, run, preview, close, active, subject}: OfficeProps 
       </label>)}
     </div>
     <p aria-live="polite">{confirmed
-      ? (total ? `점수 ${earned} / ${total}점 · ` : '') + `정답 ${task.problems.length - wrong.length} / ${task.problems.length}문제 · ` +
+      ? scoreText(task, wrong) + ' · ' +
         (wrong.length ? '오답 '+problemRanges(wrong)+'번' : '모두 정답')
       : '아직 채점하지 않았어요.'}</p>
     <label>학생·학부모에게 전달할 코멘트
@@ -98,30 +96,41 @@ function Queue(props: OfficeProps) {
   const submitted = data.assignments.filter(a => a.submitted_at && roster.has(a.enrollment_id));
   const [completed, setCompleted] = useState(false);
   const [open, setOpen] = useState('');
-  const rows = submitted.filter(a => !!a.graded_at === completed)
+  const [withoutFeedback, setWithoutFeedback] = useState(false);
+  const uncommented = submitted.filter(a => a.graded_at && !hasFeedback(a));
+  const rows = (completed && withoutFeedback ? uncommented : submitted.filter(a => !!a.graded_at === completed))
     .sort((a,b) => completed ? Date.parse(b.graded_at!) - Date.parse(a.graded_at!)
       : Date.parse(a.submitted_at!) - Date.parse(b.submitted_at!));
   return <div className="stack">
     <div className="segmented" role="group" aria-label="채점 상태">
       {[false, true].map(done => <button key={String(done)} disabled={busy} aria-pressed={completed === done}
-        onClick={() => {setCompleted(done); setOpen('');}}>
+        onClick={() => {setCompleted(done); setWithoutFeedback(false); setOpen('');}}>
         {done ? '채점 완료' : '채점 대기'} {submitted.filter(a => !!a.graded_at === done).length}
       </button>)}
     </div>
-    {!rows.length && <p className="empty-state">{completed ? '채점을 마친 숙제가 없어요.' : '채점할 숙제가 없어요.'}</p>}
+    {completed && <label className="check">
+      <input type="checkbox" checked={withoutFeedback} disabled={busy}
+        onChange={e => {setWithoutFeedback(e.target.checked); setOpen('');}}/>
+      코멘트 미작성만 보기 ({uncommented.length}건)
+    </label>}
+    {!rows.length && <p className="empty-state">{withoutFeedback ? '미작성 코멘트가 없어요.'
+      : completed ? '채점을 마친 숙제가 없어요.' : '채점할 숙제가 없어요.'}</p>}
     {rows.map(task => {
       const course = roster.get(task.enrollment_id)!;
       const active = course.status === 'active' && data.students.some(s => s.id === course.student_id && s.status === 'active');
       return <article className="panel stack" key={task.id}>
         <div className="row"><strong>{task.title}</strong><span className="pill">{kinds[task.kind]}</span></div>
         <p>{[course.code, course.name, course.class_name].filter(Boolean).join(' · ')}</p>
-        <p className="help">{kst(task.submitted_at!).replace('T',' ')} 제출
-          {Date.parse(task.submitted_at!) > Date.parse(task.due_at) && ' · 지각 제출'} · {task.problems.length}문제
+        <p className="help">{submissionText(task)} · {task.problems.length}문제
           {task.photo_count > 0 && ' · 사진 '+task.photo_count+'장'}</p>
         {open === task.id ? <Review key={task.revision} {...props} task={task} active={active} close={() => setOpen('')}/> : <>
           {task.graded_at && <>
+            <div className="row">
+              <strong>{scoreText(task)}</strong>
+              <span className="pill">{hasFeedback(task) ? '코멘트 작성' : '코멘트 미작성'}</span>
+            </div>
             <p>{task.wrong.length ? '오답 '+problemRanges(task.wrong)+'번' : '모두 정답'}</p>
-            {task.feedback && <p style={{whiteSpace:'pre-wrap'}}>{task.feedback}</p>}
+            {hasFeedback(task) && <p style={{whiteSpace:'pre-wrap'}}>{task.feedback}</p>}
           </>}
           <div className="row"><button className="secondary" disabled={busy} onClick={() => setOpen(task.id)}>
             {!active ? '풀이 확인' : task.graded_at ? '채점 검토' : '채점하기'}

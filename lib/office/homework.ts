@@ -1,3 +1,5 @@
+import type {Enrollment} from './ops/types';
+
 export const kinds = {photo: '풀이 사진', choice: '객관식', short: '단답형', mixed: '객관식·단답 혼합', legacy: '기존 숙제'};
 export type Kind = Exclude<keyof typeof kinds, 'legacy'>;
 export type ItemType = 'choice' | 'short';
@@ -90,6 +92,44 @@ export function problemRanges(numbers: readonly number[]): string {
   return ranges.join(', ');
 }
 
+// K7과 같이 이미 제출한 과제는 보존하되, 더는 제출할 수 없는 과제는 미제출로 세지 않는다.
+export function visibleHomework(assignments: readonly Assignment[],
+  roster: ReadonlyMap<string, Pick<Enrollment, 'student_id' | 'status'>>, activeStudents: ReadonlySet<string>) {
+  return assignments.filter(task => {
+    const course = roster.get(task.enrollment_id);
+    return course && (task.submitted_at || (course.status === 'active' && activeStudents.has(course.student_id)));
+  });
+}
+
+export function isLate(task: Assignment) {
+  return !!task.submitted_at && Date.parse(task.submitted_at) > Date.parse(task.due_at);
+}
+
+export function submissionText(task: Assignment) {
+  if (!task.submitted_at) return '';
+  return kst(task.submitted_at).replace('T',' ') + (isLate(task) ? ' 지각 제출' : ' 제출');
+}
+
+export function hasFeedback(task: Assignment) {
+  return !!task.graded_at && !!task.feedback.trim();
+}
+
+// K5·K7처럼 최근 오답 번호와 문항별 배점으로 계산한다. 사진형에는 점수가 없다.
+export function homeworkScore(task: Assignment, wrong: readonly number[] = task.wrong) {
+  const missed = new Set(wrong);
+  const items = task.items ?? [];
+  const total = items.length ? items.reduce((sum, q) => sum + q.points, 0) : null;
+  const earned = items.length ? items.reduce((sum, q) => sum + (missed.has(q.no) ? 0 : q.points), 0) : null;
+  const count = task.problems.length;
+  return {earned, total, count, correct: count - missed.size};
+}
+
+export function scoreText(task: Assignment, wrong: readonly number[] = task.wrong) {
+  const {earned, total, count, correct} = homeworkScore(task, wrong);
+  const points = total === null ? '' : `점수 ${earned} / ${total}점 · `;
+  return points + `정답 ${correct} / ${count}문제`;
+}
+
 // Keep integer counts as the source of truth. Empty samples have no percentage.
 function rate(n: number, total: number) {
   return total ? Math.round(1000 * n / total) / 10 : null;
@@ -105,7 +145,7 @@ export function homeworkStats(assignments: readonly Assignment[], now: number) {
       continue;
     }
     submitted++;
-    if (Date.parse(a.submitted_at) > Date.parse(a.due_at)) late++;
+    if (isLate(a)) late++;
     if (!a.graded_at) continue;
     graded++;
     problems += a.problems.length;

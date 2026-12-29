@@ -36,7 +36,11 @@ begin
   if action='guardians' then
     -- 연결 전 대기 행, 계정 식별자와 초대 코드는 노출하지 않는다.
     return coalesce((select jsonb_agg(jsonb_build_object(
-      'id',g.id,'student_id',g.student_id,'label',g.label) order by g.created_at,g.id)
+      'id',g.id,'student_id',g.student_id,'label',g.label,
+      'consented',exists(select 1 from private.guardian_consents c
+        where c.student_id=g.student_id and c.guardian_user_id=g.user_id and c.withdrawn_at is null),
+      'login_ready',to_regprocedure('public.family(text,jsonb)') is not null
+    ) order by g.created_at,g.id)
       from private.guardian_links g where g.user_id is not null),'[]'::jsonb);
   elsif action='register' then
     sid := (payload->>'student_id')::uuid;
@@ -103,6 +107,24 @@ begin
         issued_by=excluded.issued_by,issued_at=excluded.issued_at;
     insert into public.audit_log(action,entity_id,created_by) values('office.parent_invite',sid,actor.id);
     return jsonb_build_object('code',profile.code,'class_name',profile.class_name,'token',secret);
+
+  elsif action='reissue' then
+    -- S3 can be deployed before K2. Never implement a second code store here.
+    if to_regprocedure('public.family(text,jsonb)') is null then
+      raise exception '학생 코드 로그인 연결을 준비하고 있어요.';
+    end if;
+    sid := (payload->>'student_id')::uuid;
+    perform 1 from public.students where id=sid and status='active' for update;
+    if not found or not exists(select from public.enrollments where student_id=sid and status='active') then
+      raise exception '수강 중인 학생만 로그인 코드를 재발급할 수 있어요.';
+    end if;
+    -- K2 checks for a linked guardian's active consent, rotates the code,
+    -- invalidates student sessions and records the administrator in one call.
+    result := public.family('issue',jsonb_build_object('student_id',sid,'reissue',true));
+    if coalesce(result->>'login_code','') !~ '^[0-9A-HJKMNP-TV-Z]{10}$' then
+      raise exception '학생 로그인 코드 형식을 확인해 주세요.';
+    end if;
+    return jsonb_build_object('login_code',result->>'login_code');
 
   elsif action='unlink' then
     -- 등록·초대와 같은 순서로 학생 행을 먼저 잠근다. 다른 자녀의 연결은 유지한다.

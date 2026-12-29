@@ -9,16 +9,52 @@ export function sampleExtras(courses:OfficeData['enrollments'],today:string) {
     instructions:'교재의 지정된 문제를 풀어 주세요.',due_at:today+'T13:00:00Z',created_at:today+'T00:00:00Z',
     problems:[1,2,3],submitted_at:i%2?null:today+'T03:00:00Z',solution:'',answers:{},photo_count:i%2?0:1,graded_at:null,wrong:[],feedback:'',revision:1,
   }));
-  for(const [i,e] of courses.entries())if(i%2){
-    assignments.push({...assignments[i], id:'review'+e.id,title:'지난 시간 복습',submitted_at:today+'T04:00:00Z',
+  // 학생 앱의 답 입력형 숙제는 제출 즉시 채점된다. 사진 제출은 채점 대기에 남긴다.
+  const previous = new Date(Date.parse(today+'T00:00:00Z')-86_400_000).toISOString().slice(0,10);
+  for(const [i,e] of courses.entries()){
+    const late = i%2 === 1;
+    const submitted = previous + (late ? 'T12:05:00Z' : 'T11:55:00Z');
+    assignments.push({...assignments[i],id:'review'+e.id,title:'지난 시간 복습',
+      created_at:previous+'T00:00:00Z',due_at:previous+'T12:00:00Z',submitted_at:submitted,
       kind:'mixed',items:[{no:1,type:'choice',points:1},{no:2,type:'choice',points:1},{no:3,type:'short',points:2}],
-      answers:{1:'2',2:'4',3:e.subject==='english'?' WENT ':'12'}});
+      answers:{1:'2',2:late?'4':'3',3:e.subject==='english'?' WENT ':'12'},photo_count:0,
+      graded_at:submitted,wrong:late?[2]:[],feedback:late?'':'세 문제 모두 잘 풀었어요.',revision:2});
   }
-  const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1'}));
-  const reports:Report[]=courses.map(e=>({id:'report'+e.id,student_id:e.student_id,subject:e.subject,period:'week',
-    period_start:new Date(Date.parse(today)-6*86400000).toISOString().slice(0,10),period_end:today,teacher_note:'',published_at:null,revision:1}));
+  const guardians=courses.slice(0,1).map(e=>({id:'link',student_id:e.student_id,label:'보호자 1',consented:true,login_ready:true}));
+  const reports = sampleReports(courses,today);
   const notices:Notice[]=[];
   return {assignments,guardians,reports,notices};
+}
+
+// K8과 같이 같은 기간에는 학생당 한 건만 만든다.
+export function sampleReports(courses: Pick<OfficeData['enrollments'][number], 'student_id' | 'subject'>[], today: string) {
+  const grouped = new Map<string, Set<'english' | 'math'>>();
+  for (const {student_id, subject} of courses) {
+    const subjects = grouped.get(student_id) ?? new Set<'english' | 'math'>();
+    subjects.add(subject);
+    grouped.set(student_id, subjects);
+  }
+  const day = new Date(today + 'T00:00:00Z');
+  const sunday = day.getTime() - (day.getUTCDay() || 7) * 86400000;
+  const monthEnd = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 0);
+  const date = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const reports: Report[] = [];
+  for (const [student_id, subjects] of grouped) {
+    for (const period of ['week', 'month'] as const) {
+      const end = date(period === 'week' ? sunday : monthEnd);
+      const scale = period === 'week' ? 1 : 4;
+      reports.push({
+        id: 'report-' + student_id + '-' + period, student_id, subject: subjects.size === 1 ? [...subjects][0] : null,
+        period, period_start: period === 'week' ? date(sunday - 6 * 86400000) : end.slice(0, 8) + '01', period_end: end,
+        published_at: end + 'T13:30:00Z', revision: 1, teacher_note: '',
+        subjects: Object.fromEntries([...subjects].map(subject => [subject, {
+          assigned: 5 * scale, submitted: 4 * scale, graded: 3 * scale, late: scale,
+          questions: 20 * scale, correct: (subject === 'math' ? 15 : 18) * scale, earned: 8 * scale, total: 10 * scale,
+        }])),
+      });
+    }
+  }
+  return reports;
 }
 
 export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
@@ -48,6 +84,15 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
     case 'invite': {
       const s=d.students.find(s=>s.id===p.student_id)!;
       return {class_name:s.class_name,code:s.code,token:'f'.repeat(64)};
+    }
+    case 'reissue': {
+      if (!['owner','ops'].includes(d.currentStaff.role) || !d.currentStaff.active ||
+        !d.guardians.some(g=>g.student_id===p.student_id && g.consented && g.login_ready) ||
+        !d.students.some(s=>s.id===p.student_id && s.status==='active') ||
+        !d.enrollments.some(e=>e.student_id===p.student_id && e.status==='active')) {
+        throw new Error('수강 상태와 학부모 연결을 확인해 주세요.');
+      }
+      return {login_code:crypto.randomUUID().slice(0,8).toUpperCase()+'99'};
     }
     case 'unlink': d.guardians=d.guardians.filter(g=>g.id!==p.id);return {ok:true};
     case 'compare': {

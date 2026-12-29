@@ -2,10 +2,11 @@
 
 import {useState, type FormEvent} from 'react';
 import type {OfficeProps} from '@/lib/office/model';
-import {reportNote, reportQueue, type Report} from '@/lib/office/reports';
+import {reportNote, reportQueue, reportSummary, type Report} from '@/lib/office/reports';
 
 function TeacherNote({report, data, busy, run}: OfficeProps & {report: Report}) {
   const student = data.students.find(s => s.id === report.student_id);
+  const summaries = reportSummary(report);
   const [note, setNote] = useState(report.teacher_note);
   const [error, setError] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -27,6 +28,19 @@ function TeacherNote({report, data, busy, run}: OfficeProps & {report: Report}) 
       <span className="muted">{report.published_at ? '발행됨' : '발행 전'}</span>
     </div>
     <p>{report.period_start} ~ {report.period_end}</p>
+    {summaries.length > 0 && <div className="list" role="group" aria-label="발행 당시 과목별 숙제 요약">
+      {summaries.map(row => <div key={row.subject} className="item list">
+        <div className="row">
+          <strong>{row.label}</strong>
+          <span>{row.submitted}</span>
+          <span>{row.graded}</span>
+        </div>
+        {row.details && <p className="muted">{row.details}</p>}
+      </div>)}
+    </div>}
+    {report.subjects && !Object.keys(report.subjects).length &&
+      <p className="help">이 기간에 집계된 숙제가 없어요.</p>}
+    {report.subject === null && <p className="help">통합 리포트에는 관리자가 한 줄 의견을 남겨요.</p>}
     <label>한 줄 의견 (선택)
       <input name="teacher_note" value={note} placeholder="학부모에게 전할 학습 의견" maxLength={500}
         onChange={e => setNote(e.target.value)}/>
@@ -48,7 +62,7 @@ export default function Reports(props: OfficeProps) {
   const waiting = reports.filter(r => !r.teacher_note.trim());
   const visible = pending ? waiting : reports;
   return <div className="stack">
-    <p>주간 리포트는 일요일, 월간 리포트는 말일에 발행돼요. 의견이 없어도 발행할 수 있어요.</p>
+    <p>주간은 일요일, 월간은 말일에 의견이 없어도 발행돼요. 발행 후에도 의견을 수정할 수 있어요.</p>
     <div className="segmented" role="group" aria-label="리포트 상태">
       <button aria-pressed={pending} onClick={() => setPending(true)}>의견 대기 {waiting.length}</button>
       <button aria-pressed={!pending} onClick={() => setPending(false)}>전체 {reports.length}</button>
