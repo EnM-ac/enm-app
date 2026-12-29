@@ -100,7 +100,7 @@ export function sampleStatus(now: number, due: SampleDue): ChildStatus[] {
   ];
 }
 
-/** 검수용 가짜 리포트. */
+/** 검수용 가짜 리포트. 3번 자녀는 점수가 없고 4번 자녀는 숙제가 없던 리포트다. */
 export const sampleReports: ChildReports[] = [
   {id: '1', name: '테스트학생1', reports: [
     {id: '1', period: 'week', period_start: '2026-12-21', period_end: '2026-12-27', note: '식을 세우는 힘이 좋아졌어요. 부호 실수만 줄이면 됩니다.',
@@ -109,7 +109,18 @@ export const sampleReports: ChildReports[] = [
         math: {assigned: 3, submitted: 3, late: 1, graded: 2, questions: 5, correct: 4, earned: 1, total: 2},
       },
       comments: [{id: '3', title: '연립방정식 적용', subject: 'math'}]},
-    {id: '2', period: 'week', period_start: '2026-12-14', period_end: '2026-12-20', note: '', subjects: {}, comments: []},
+    {id: '2', period: 'week', period_start: '2026-12-14', period_end: '2026-12-20', note: '이번 주에는 단원 정리를 했어요.',
+      subjects: {math: {assigned: 2, submitted: 2, late: 0, graded: 2, questions: 8, correct: 6, earned: 6, total: 8}}, comments: []},
   ]},
   {id: '2', name: '테스트학생2', reports: []},
+  {id: '3', name: '테스트학생3', reports: [
+    {id: '3', period: 'month', period_start: '2026-12-01', period_end: '2026-12-31', note: '', comments: [],
+      subjects: {
+        english: {assigned: 2, submitted: 2, late: 0, graded: 0, questions: 0, correct: 0, earned: null, total: null},
+        math: {assigned: 3, submitted: 3, late: 0, graded: 3, questions: 12, correct: 9, earned: null, total: null},
+      }},
+  ]},
+  {id: '4', name: '테스트학생4', reports: [
+    {id: '4', period: 'week', period_start: '2026-12-21', period_end: '2026-12-27', note: '', subjects: {}, comments: []},
+  ]},
 ];

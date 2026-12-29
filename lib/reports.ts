@@ -39,3 +39,22 @@ export function linesOf(report: Report): {subject: string; rate: string; details
     }];
   });
 }
+
+/** 가장 최근 리포트를 크게 보여 줄 숫자. 숙제가 없던 기간이면 null이다. */
+export function summaryOf(report: Report) {
+  const all = (Object.keys(subjects) as Subject[]).flatMap(subject => {
+    const n = report.subjects[subject];
+    return n?.assigned ? [{subject, ...n}] : [];
+  });
+  if (!all.length) return null;
+  const sum = (key: 'assigned' | 'submitted' | 'late' | 'graded' | 'questions' | 'correct') => all.reduce((total, n) => total + n[key], 0);
+  const assigned = sum('assigned'), submitted = sum('submitted');
+  return {
+    assigned, submitted, missing: assigned - submitted, late: sum('late'), waiting: submitted - sum('graded'),
+    questions: sum('questions'), correct: sum('correct'), rate: Math.round(submitted / assigned * 100),
+    subjects: all.map(({subject, earned, total, questions, correct}) => {
+      const points = earned !== null && !!total;
+      return {subject, points, score: points ? `${earned}/${total}점` : questions ? `${correct}/${questions}문제` : '채점된 숙제 없음'};
+    }),
+  };
+}

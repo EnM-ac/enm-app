@@ -142,6 +142,24 @@ a.plain{display:flex;align-items:center}
 .report h4{margin-top:8px;font-size:15px}
 .report ul{display:grid;gap:4px;margin:4px 0 0;padding:0;list-style:none;color:var(--text);font-size:15px}
 .report a{display:inline-block;padding:10px 0;color:var(--tone);text-decoration:underline}
+.latest{display:grid;gap:12px}
+.period{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.period small{color:var(--soft);font-size:15px}
+.latest h3{margin:0;font-size:19px}
+.latest .report h4:first-child{margin-top:0}
+.latest h4 span{float:right;color:var(--ok)}
+.ring{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px}
+.ring div{display:grid;gap:3px}
+.ring .missing{color:var(--bad);font-size:15px}
+.ring circle{fill:none;stroke:var(--line);stroke-width:13}
+.ring .arc{stroke:var(--ok);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.ring text{fill:var(--text);font-size:24px;font-weight:700}
+.report .scores{gap:12px}
+.scores li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;font-size:16px;font-weight:600}
+.scores small{display:block;font-weight:400}
+.bar{height:13px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--ok)}
+.past summary{padding:10px 0;cursor:pointer}
 .score{font-size:17px}
 .outcome{display:grid;gap:2px}
 .outcome h2{margin:0;font-size:17px;font-weight:600;color:var(--soft);overflow-wrap:anywhere}
