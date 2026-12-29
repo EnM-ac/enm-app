@@ -4,7 +4,7 @@ import {useState, type FormEvent} from 'react';
 import {Plus} from 'lucide-react';
 import type {OfficeProps} from '@/lib/office/model';
 import {answerKey, assignmentStatus, homeworkStats, kinds, kst, parseDue, parseProblems,
-  problemRanges, type ItemSettings, type ItemType, type Kind} from '@/lib/office/homework';
+  hasFeedback, problemRanges, scoreText, submissionText, visibleHomework, type ItemSettings, type ItemType, type Kind} from '@/lib/office/homework';
 
 function Composer({data, subject, run, busy, close}: OfficeProps & {close: () => void}) {
   const active = new Set(data.students.filter(s => s.status === 'active').map(s => s.id));
@@ -145,8 +145,9 @@ function Overview(props: OfficeProps) {
   const [status, setStatus] = useState<typeof statuses[number]>('전체');
   const courses = data.enrollments.filter(e => e.subject === subject);
   const people = new Map(courses.map(e => [e.student_id, [e.code,e.name].filter(Boolean).join(' · ')]));
-  const roster = new Map(courses.filter(e => !student || e.student_id === student).map(e => [e.id,e.student_id]));
-  const tasks = data.assignments.filter(task => roster.has(task.enrollment_id));
+  const roster = new Map(courses.filter(e => !student || e.student_id === student).map(e => [e.id,e]));
+  const activeStudents = new Set(data.students.filter(s => s.status === 'active').map(s => s.id));
+  const tasks = visibleHomework(data.assignments, roster, activeStudents);
   const rows = tasks.filter(task => status === '전체' || status === assignmentStatus(task));
   const now = Date.now();
   const stats = homeworkStats(tasks, now);
@@ -164,10 +165,10 @@ function Overview(props: OfficeProps) {
         </select>
       </label>
       <div className="grid2">
-        <div>제출률 <strong>{percent(stats.submissionRate)}</strong><p>{stats.submitted} / {stats.eligible}건 제출</p></div>
+        <div>제출률 <strong>{percent(stats.submissionRate)}</strong><p>{stats.submitted} / {stats.eligible}건 제출 · 지각 {stats.late}건</p></div>
         <div>정답률 <strong>{percent(stats.accuracy)}</strong><p>{stats.correct} / {stats.problems}문항 정답</p></div>
       </div>
-      <p className="help">제출률은 마감 전 미제출 건을 빼고, 정답률은 채점이 끝난 문항만 계산해요.</p>
+      <p className="help">제출률은 마감 전이거나 수강을 중단한 학생의 미제출 건을 빼고 계산해요. 정답률은 채점한 문항 수 기준이에요.</p>
     </section>
     <div className="segmented" role="group" aria-label="숙제 상태">
       {statuses.map(filter => <button key={filter} aria-pressed={status === filter} onClick={() => setStatus(filter)}>
@@ -183,11 +184,16 @@ function Overview(props: OfficeProps) {
             <span className="pill">{assignmentStatus(task)}</span>
             {!task.submitted_at && Date.parse(task.due_at) <= now && <span className="error">마감 지남</span>}
           </div>
-          <p>{people.get(roster.get(task.enrollment_id)!)} · {kinds[task.kind]} · {kst(task.due_at).replace('T',' ')} 마감</p>
+          <p>{people.get(roster.get(task.enrollment_id)!.student_id)} · {kinds[task.kind]} · {kst(task.due_at).replace('T',' ')} 마감</p>
+          {task.submitted_at && <p className="help">{submissionText(task)}</p>}
+          {task.graded_at && <div className="row">
+            <strong>{scoreText(task)}</strong>
+            <span className="pill">{hasFeedback(task) ? '코멘트 작성' : '코멘트 미작성'}</span>
+          </div>}
           <details><summary>{problemRanges(task.problems)}번 · {task.problems.length}문제</summary>
             {task.instructions && <p style={{whiteSpace:'pre-wrap'}}>{task.instructions}</p>}
             {task.graded_at && <p>{task.wrong.length ? '오답 '+problemRanges(task.wrong)+'번' : '모두 정답'}</p>}
-            {task.feedback && <p style={{whiteSpace:'pre-wrap'}}>{task.feedback}</p>}
+            {hasFeedback(task) && <p style={{whiteSpace:'pre-wrap'}}>{task.feedback}</p>}
           </details>
         </div>
       </article>)}

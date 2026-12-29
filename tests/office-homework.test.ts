@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answerKey, assignmentStatus, homeworkStats, kst, parseDue, parseProblems, problemRanges, type Assignment} from '../lib/office/homework';
+import {answerKey, assignmentStatus, hasFeedback, homeworkScore, homeworkStats, kst, parseDue,
+  parseProblems, problemRanges, scoreText, submissionText, visibleHomework, type Assignment} from '../lib/office/homework';
 
 test('문제 번호는 범위를 확장하고 중복, 잘못된 순서와 개수 초과를 막는다', () => {
   const ids = parseProblems('8, 1 ~ 4，6–7, 9999');
@@ -72,4 +73,41 @@ test('마감 전 미제출과 미채점 문항은 각 통계의 분모에서 제
   assert.deepEqual(homeworkStats([later,task,pending,graded],now), {
     submitted:2,late:1,missing:1,upcoming:1,eligible:3,graded:1,problems:4,correct:3,submissionRate:66.7,accuracy:75,
   });
+});
+
+test('수강 종료·중단 뒤에는 제출 이력을 남기고 미제출과 타 수강 내역은 제외한다', () => {
+  const roster = new Map([
+    ['e',{student_id:'S01',status:'active' as const}],
+    ['past',{student_id:'S01',status:'ended' as const}],
+    ['paused',{student_id:'S02',status:'paused' as const}],
+    ['inactive',{student_id:'S03',status:'active' as const}],
+  ]);
+  const rows = ['e','past','paused','inactive','other'].flatMap(enrollment_id => [
+    {...task,enrollment_id}, {...task,enrollment_id,submitted_at:task.due_at},
+  ]);
+  const visible = visibleHomework(rows, roster, new Set(['S01','S02']));
+  assert.deepEqual(visible.map(a=>a.enrollment_id), ['e','e','past','paused','inactive']);
+  const stats = homeworkStats(visible, Date.parse(task.due_at));
+  assert.equal(stats.missing,1);
+  assert.equal(stats.submissionRate,80);
+});
+
+test('제출 시각은 한국 시간으로 표시하고 마감과 같은 시각에 낸 답은 지각이 아니다', () => {
+  assert.equal(submissionText(task),'');
+  assert.equal(submissionText({...task,submitted_at:'2027-01-04T09:00:00+09:00'}),'2027-01-04 09:00 제출');
+  assert.equal(submissionText({...task,submitted_at:'2027-01-04T00:00:01Z'}),'2027-01-04 09:00 지각 제출');
+});
+
+test('K5·K7과 같이 빈 코멘트, 사진형 점수, 혼합 배점과 오답 정정을 구분한다', () => {
+  const graded = {...task,submitted_at:task.due_at,graded_at:task.due_at,wrong:[2]};
+  assert.equal(hasFeedback({...graded,feedback:'  '}),false);
+  assert.equal(hasFeedback({...graded,feedback:'확인했어요.'}),true);
+  assert.equal(scoreText(graded),'정답 3 / 4문제');
+  const mixed:Assignment = {...graded,kind:'mixed',problems:[1,2,5],wrong:[2,5],items:[
+    {no:1,type:'choice',points:2},{no:2,type:'short',points:3},{no:5,type:'short',points:5},
+  ]};
+  assert.deepEqual(homeworkScore(mixed),{earned:2,total:10,count:3,correct:1});
+  assert.equal(scoreText(mixed,[5]),'점수 5 / 10점 · 정답 2 / 3문제');
+  assert.equal(homeworkScore(mixed,[1,2,5]).earned,0);
+  assert.equal(homeworkScore(mixed,[]).earned,10);
 });
