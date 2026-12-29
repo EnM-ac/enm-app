@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
+import AppSetup from '@/components/AppSetup';
 import Children from '@/components/Children';
 import Notice from '@/components/Notice';
 import {config} from '@/lib/config';
 import type {Child} from '@/lib/family';
+import {pushKey} from '@/lib/push-config';
 import {getSession} from '@/lib/session';
 import {createClient} from '@/lib/supabase/server';
 
@@ -19,6 +21,9 @@ export default async function FamilyPage() {
   }
   return <div className="room" data-area="parent">
     <header><strong>자녀 관리</strong><Link className="plain back" href="/">돌아가기</Link></header>
-    <main><Children items={data as Child[]} config={config}/></main>
+    <main>
+      <AppSetup parent pushKey={pushKey()} config={config} full/>
+      <Children items={data as Child[]} config={config}/>
+    </main>
   </div>;
 }

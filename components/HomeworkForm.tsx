@@ -70,6 +70,8 @@ export default function HomeworkForm({item, config}: {item: HomeworkTask; config
       setBusy('');
       return;
     }
+    // 학부모 알림(K6)을 보내라고 서버를 깨운다. 실패해도 제출은 이미 끝났다.
+    fetch('/api/push', {method: 'POST', keepalive: true}).catch(() => {});
     // 바꿔 낸 경우 예전 사진은 남겨 두지 않는다.
     if (!typed) await discard(config, item.photos);
     // 새 revision이 오면 화면이 이 칸을 새로 그린다.

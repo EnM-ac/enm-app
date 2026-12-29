@@ -10,7 +10,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-`.env.local`에는 공유 백엔드의 공개 주소와 공개 키만 넣는다. 값이 없으면 로그인 화면은 열리지만 로그인은 되지 않는다.
+`.env.local`에는 공유 백엔드의 공개 주소와 공개 키만 넣는다. 알림(K6)을 시험할 때만 `FAMILY_…` 세 값을 더한다. 값이 없으면 로그인 화면은 열리지만 로그인은 되지 않는다.
 
 ## 화면
 
@@ -82,3 +82,14 @@ npm run build
 - `study_reports.stats`: `{subjects: {math: {assigned, submitted, late, graded, questions, correct, earned, total}}, comments: [{id, title, subject, due_at}]}`. 최상위 `subject`는 S5가 리포트 전체의 과목으로 읽으므로 넣지 않는다.
 - DB 변경은 `supabase/migrations/20261229120000_k8_reports.sql`이고 **S5와 K7 뒤에** 적용한다. `supabase/tests/k8_reports.sql`은 빈 시험 DB에서만 실행한다.
 - 자동 발행은 `supabase/schedule/k8_reports_on.sql`로 켜고 `k8_reports_off.sql`로 끈다. 매일 한국 22:30에 돌며 최근 6일 안에 놓친 날을 채운다. 마이그레이션이 아니므로 허락받은 뒤 직접 실행한다. K8을 되돌릴 때는 먼저 끈다.
+
+## 학부모 알림 (K6)
+
+- 설치 안내는 모두에게, 알림은 학부모에게만 보인다. 홈 화면에 추가한 앱에서 ‘알림 켜기’를 눌렀을 때만 허용을 묻는다. 아이폰은 iOS 16.4 이상이 필요하다. 끄기는 `/family`에 있다. 알림이 안 되는 기기에는 제출 현황을 안내한다.
+- 알림은 다섯 가지다: 숙제 제출(처음 낼 때만), 숙제 출제(S2), 코멘트(S4), 공지(S6), 리포트 발행(K8). 연결되고 동의한 재원생의 학부모가 받는다. 서버는 종류만 보내고 문구와 여는 화면은 `public/sw.js`에 고정돼 있다. 이름, 점수, 숙제 내용은 넣지 않는다.
+- 흐름: 표에 저장 → 트리거가 `private.family_push_events`에 넣음 → `POST /api/push`가 꺼내서 보냄. 알림이 실패해도 원래 저장은 성공한다. 꺼낸 알림은 지우므로 재시도까지 실패하면 다시 가지 않고, 1시간이 지난 것은 버린다. 404·410을 받은 구독은 지운다.
+- `/api/push`를 부르는 곳은 둘이다. 학생 앱은 제출 직후에 부른다. 출제, 코멘트, 공지, 리포트는 DB가 부르며 **아직 켜지 않았다.** 켜기 전에는 1시간 안에 누군가 제출할 때만 함께 나간다. 허락받은 뒤 `supabase/schedule/k6_push_on.sql`로 켜고 `k6_push_off.sql`로 끈다. pg_net이 필요하다.
+- 구독은 `private.family_push_devices`에 계정·기기별로 둔다. 로그아웃하면 지워지고 계정당 최근 5대까지다. `study_devices`는 운영 앱이 다른 키로 발송하는 표라 함께 쓰지 않는다.
+- 키: `node scripts/push-keys.mjs`가 Vercel에 넣을 세 값과 DB에 등록할 SQL을 보여 준다. 저장소와 채팅에 붙여 넣지 않는다. 세 값이 없으면 화면은 ‘준비 중’으로 보이고 발송은 503이다. 키를 바꾸면 학부모가 알림을 다시 켜야 한다.
+- DB 변경은 `supabase/migrations/20261229130000_k6_push.sql`이고 **K8 뒤에** 적용한다. `supabase/tests/k6_push.sql`과 `k6_wake.sql`은 빈 시험 DB에서만 실행한다.
+- `/preview/setup`은 검수용 견본이다. 운영 배포에서는 404다.
