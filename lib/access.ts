@@ -31,7 +31,7 @@ export function tabOf(area: string, id: string): Tab | undefined {
   return isArea(area) ? menu[area].find(tab => tab.id === id) : undefined;
 }
 
-/** 채점 결과를 여는 메뉴. 학부모는 제출 현황(K7)에서 함께 본다. */
+/** 채점 결과를 여는 메뉴. 학부모는 제출 현황에서 함께 본다. */
 export function resultsTab(area: Area): Tab {
   return tabOf(area, area === 'student' ? 'results' : 'status')!;
 }

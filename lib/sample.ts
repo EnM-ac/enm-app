@@ -1,6 +1,7 @@
 import type {HomeworkTask} from './homework';
 import type {NoticeItem} from './notices';
 import type {ResultTask} from './results';
+import type {ChildStatus} from './status';
 import type {Area} from './access';
 
 /** 검수용 가짜 공지. 운영 배포의 /preview는 404다. */
@@ -39,3 +40,17 @@ export function sampleResults(area: Area): ResultTask[] {
       count: 3, correct: 3, earned: null, total: null, commented: false, problems: [1, 2, 3], wrong: [], items: [], answers: {}, feedback: ''},
   ];
 }
+
+/** 검수용 가짜 제출 현황. 채점된 숙제의 id는 가짜 결과와 같다. */
+const row = {subject: 'math', submitted_at: null, graded: false, earned: null, total: null, commented: false} as const;
+export const sampleStatus: ChildStatus[] = [
+  {id: '1', name: '테스트학생1', homework: [
+    {...row, id: '1', title: '일차함수 풀이', due_at: '2099-01-05T13:00:00Z', count: 3, correct: 3},
+    {...row, id: '5', title: '단어 시험 준비', subject: 'english', due_at: '2026-12-27T13:00:00Z', count: 2, correct: 2},
+    {...row, id: '6', title: '확률 연습', due_at: '2026-12-27T13:00:00Z', submitted_at: '2026-12-27T14:10:00Z', count: 4, correct: 4},
+    {...row, id: '3', title: '연립방정식 적용', due_at: '2026-12-26T13:00:00Z', submitted_at: '2026-12-26T11:20:00Z', graded: true,
+      count: 2, correct: 1, earned: 1, total: 2, commented: true},
+    {...row, id: '4', title: '도형의 닮음 풀이', due_at: '2026-12-24T13:00:00Z', submitted_at: '2026-12-24T10:00:00Z', graded: true, count: 3, correct: 3},
+  ]},
+  {id: '2', name: '테스트학생2', homework: []},
+];

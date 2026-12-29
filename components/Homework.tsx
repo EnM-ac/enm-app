@@ -1,10 +1,5 @@
 import Link from 'next/link';
-import {stateOf, subjects, type HomeworkItem, type HomeworkTask} from '@/lib/homework';
-
-const zone = {timeZone: 'Asia/Seoul'};
-const day = new Intl.DateTimeFormat('ko-KR', {month: 'long', day: 'numeric', weekday: 'short', ...zone});
-const clock = new Intl.DateTimeFormat('ko-KR', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...zone});
-const when = (value: string) => `${day.format(new Date(value))} ${clock.format(new Date(value))}`;
+import {stateOf, subjects, when, type HomeworkItem, type HomeworkTask} from '@/lib/homework';
 
 function Info({item}: {item: HomeworkItem}) {
   const state = stateOf(item);
