@@ -1,5 +1,6 @@
 import type {HomeworkTask} from './homework';
 import type {NoticeItem} from './notices';
+import type {ChildReports} from './reports';
 import type {ResultTask} from './results';
 import type {ChildStatus} from './status';
 import type {Area} from './access';
@@ -53,4 +54,18 @@ export const sampleStatus: ChildStatus[] = [
     {...row, id: '4', title: '도형의 닮음 풀이', due_at: '2026-12-24T13:00:00Z', submitted_at: '2026-12-24T10:00:00Z', graded: true, count: 3, correct: 3},
   ]},
   {id: '2', name: '테스트학생2', homework: []},
+];
+
+/** 검수용 가짜 리포트. */
+export const sampleReports: ChildReports[] = [
+  {id: '1', name: '테스트학생1', reports: [
+    {id: '1', period: 'week', period_start: '2026-12-21', period_end: '2026-12-27', note: '식을 세우는 힘이 좋아졌어요. 부호 실수만 줄이면 됩니다.',
+      subjects: {
+        english: {assigned: 1, submitted: 0, late: 0, graded: 0, questions: 0, correct: 0, earned: null, total: null},
+        math: {assigned: 3, submitted: 3, late: 1, graded: 2, questions: 5, correct: 4, earned: 1, total: 2},
+      },
+      comments: [{id: '3', title: '연립방정식 적용', subject: 'math'}]},
+    {id: '2', period: 'week', period_start: '2026-12-14', period_end: '2026-12-20', note: '', subjects: {}, comments: []},
+  ]},
+  {id: '2', name: '테스트학생2', reports: []},
 ];
