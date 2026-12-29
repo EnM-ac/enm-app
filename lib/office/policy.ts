@@ -16,3 +16,8 @@ export function canVisit(staff:Staff, tab:string, subject?:string|null) {
   return permitted.length>0 && (!subject || permitted.some(s=>s===subject))
     && (!adminMenus.includes(tab) || isAdmin(staff));
 }
+
+// A student-code session has no email, so /office would send it back to login.
+export function officeLoginDestination(role: import('../access').Role) {
+  return ['owner', 'ops', 'teacher', 'english_lead'].includes(role) ? '/office' : '/';
+}
