@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useState, type FormEvent} from 'react';
+import {useCallback, useEffect, useRef, useState, type FormEvent} from 'react';
 import type {OfficeProps} from '@/lib/office/model';
 import {parentInviteUrl, studentAccess, studentCode, subjectStudents} from '@/lib/office/students';
 
@@ -93,6 +93,8 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
   const [inviteLink, setInviteLink] = useState('');
   const [access, setAccess] = useState<ReturnType<typeof studentAccess> | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [manualLink, setManualLink] = useState(false);
+  const generation = useRef(0);
   const [message, setMessage] = useState('');
   const linked = data.guardians.filter(g => g.student_id === student.id);
   const active = student.status === 'active' && data.enrollments.some(e => e.student_id === student.id && e.status === 'active');
@@ -100,32 +102,40 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
   const consented = linked.some(g => g.consented);
   const canIssue = active && linked.some(g => g.consented && g.login_ready);
 
-  function clear() {
+  const clear = useCallback(() => {
+    generation.current++;
     setConfirming(false);
     setAccess(null);
     setInviteLink('');
+    setManualLink(false);
     setMessage('');
-  }
+  }, []);
 
-  // The plaintext is confined to the open card. Hide it when the app leaves the foreground.
+  // A late response must not reveal a code after leaving and reopening the app.
   useEffect(() => {
-    if (!access && !inviteLink) return;
     const hide = () => { if (document.hidden) clear(); };
-    const timeout = window.setTimeout(clear, 120000);
     document.addEventListener('visibilitychange', hide);
     window.addEventListener('pagehide', clear);
     return () => {
-      window.clearTimeout(timeout);
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('pagehide', clear);
     };
-  }, [access, inviteLink]);
+  }, [clear]);
+
+  useEffect(() => {
+    if (!access && !inviteLink) return;
+    if (document.hidden) { clear(); return; }
+    const timeout = window.setTimeout(clear, 120000);
+    return () => window.clearTimeout(timeout);
+  }, [access, inviteLink, clear]);
 
   async function invite() {
     if (busy || !canInvite || !window.confirm('새 링크를 발급하면 이 학생의 이전 초대 링크는 사용할 수 없어요. 발급할까요?')) return;
     clear();
+    const current = generation.current;
     try {
       const result = await run('invite', {student_id: student.id});
+      if (document.hidden || current !== generation.current) return;
       setInviteLink(parentInviteUrl(window.location.origin, result));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '링크를 발급하지 못했어요.');
@@ -135,8 +145,10 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
   async function reissue() {
     if (!confirming || !canIssue || busy) return;
     clear();
+    const current = generation.current;
     try {
       const result = await run('reissue', {student_id: student.id});
+      if (document.hidden || current !== generation.current) return;
       setAccess(studentAccess(window.location.origin, result?.login_code));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '학생 로그인 코드를 확인하지 못했어요.');
@@ -153,8 +165,17 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
   }
 
   async function copy(value: string, title: string) {
-    try { await navigator.clipboard.writeText(value); setMessage(title+' 복사 완료'); }
-    catch { setMessage('복사할 내용을 직접 선택해 주세요.'); }
+    const current = generation.current;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (current !== generation.current) return;
+      setManualLink(false);
+      setMessage(title+' 복사 완료');
+    } catch {
+      if (current !== generation.current) return;
+      setManualLink(value === access?.url);
+      setMessage(title+' 입력란을 눌러 직접 복사해 주세요.');
+    }
   }
 
   return <div className="stack">
@@ -200,6 +221,10 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
         <button className="secondary" onClick={() => copy(access.url, '로그인 링크')}>로그인 링크 복사</button>
         <button className="secondary" onClick={clear}>코드 숨기기</button>
       </div>
+      {manualLink && <label>로그인 링크
+        <input readOnly autoComplete="off" spellCheck={false} value={access.url}
+          onFocus={e => e.currentTarget.select()}/>
+      </label>}
     </div>}
     {message && <p role="status">{message}</p>}
   </div>;
