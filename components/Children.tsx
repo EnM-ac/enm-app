@@ -1,12 +1,14 @@
 'use client';
 import {useRouter} from 'next/navigation';
 import {useState, type FormEvent} from 'react';
+import {Users} from 'lucide-react';
+import {Empty} from '@/components/Marks';
 import type {Config} from '@/lib/config';
 import {explain, family, showCode, startUrl, type Child} from '@/lib/family';
 
 /** 학부모의 자녀 관리. config가 없으면 견본이라 아무것도 저장하지 않는다. */
 export default function Children({items, config}: {items: Child[]; config: Config | null}) {
-  if (!items.length) return <p className="empty">연결된 자녀가 없어요. 선생님이 보낸 초대 링크를 열어 주세요.</p>;
+  if (!items.length) return <Empty icon={Users}>연결된 자녀가 없어요. 선생님이 보낸 초대 링크를 열어 주세요.</Empty>;
   return <>{items.map(child => <ChildCard key={child.id} child={child} config={config}/>)}</>;
 }
 

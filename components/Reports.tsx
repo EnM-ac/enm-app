@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import {FileText} from 'lucide-react';
 import {ChildPicker} from '@/components/ChildPicker';
+import {Empty} from '@/components/Marks';
 import {subjects} from '@/lib/homework';
 import {linesOf, rangeOf, titleOf, type ChildReports} from '@/lib/reports';
 
@@ -26,6 +28,6 @@ export function ReportBoard({items, current, base, results}: {items: ChildReport
           {report.note && <section><h4>선생님 한 줄 의견</h4><p>{report.note}</p></section>}
         </article>;
       })}
-    </> : <p className="empty">아직 발행된 리포트가 없어요.</p>}
+    </> : <Empty icon={FileText}>아직 발행된 리포트가 없어요.</Empty>}
   </>;
 }

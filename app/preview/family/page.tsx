@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default function PreviewFamily() {
   if (process.env.VERCEL_ENV === 'production') notFound();
   return <div className="room" data-area="parent">
-    <header><strong>자녀 관리</strong></header>
+    <header><h1>자녀 관리</h1></header>
     <p className="sample">화면 확인용 견본이에요. 코드와 이름은 가짜이고 저장되지 않아요.</p>
     <main><Children config={null} items={[
       {id: '1', code: 'S01', class_name: 'A반', nickname: '초록별', consented: true, login_code: '0000000000'},
