@@ -29,6 +29,7 @@ export function HomeworkDetail({item, base, children}: {item: HomeworkTask; base
       <small>문제 {item.problems.join(', ')}</small>
       {item.submitted_at && <small>제출 {when(item.submitted_at)}</small>}
     </article>
+    {item.graded && <Link className="button" href={`${base.replace(/homework$/, 'results')}/${item.id}`}>결과 보기</Link>}
     {children}
   </>;
 }

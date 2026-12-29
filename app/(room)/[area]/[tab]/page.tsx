@@ -1,10 +1,12 @@
 import {notFound, redirect} from 'next/navigation';
 import {HomeworkList} from '@/components/Homework';
 import {NoticeList} from '@/components/Notices';
+import {ResultList} from '@/components/Results';
 import Room from '@/components/Room';
-import {canOpen, isArea, tabOf} from '@/lib/access';
+import {canOpen, isArea, resultsTab, tabOf} from '@/lib/access';
 import {loadHomework} from '@/lib/homework-load';
 import {loadNotices} from '@/lib/notices';
+import {loadResults} from '@/lib/results-load';
 import {getSession} from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -18,11 +20,14 @@ export default async function RoomPage({params}: {params: Promise<{area: string;
   if (session.state !== 'ready' || !canOpen(area, session.role)) redirect('/');
   const notices = id === 'notices' ? await loadNotices() : undefined;
   const homework = id === 'homework' ? await loadHomework() : undefined;
+  const results = id === resultsTab(area).id ? await loadResults() : undefined;
   return <Room area={area} tab={tab} switchable={session.role === 'owner'}
     family={session.role === 'parent' ? '/family' : undefined}>
     {notices === null ? <p role="alert" className="error">공지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : homework === null ? <p role="alert" className="error">숙제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
+      : results === null ? <p role="alert" className="error">결과를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : notices?.length ? <NoticeList items={notices} base={`/${area}/notices`}/>
-      : homework?.length ? <HomeworkList items={homework} base={`/${area}/homework`}/> : undefined}
+      : homework?.length ? <HomeworkList items={homework} base={`/${area}/homework`}/>
+      : results?.length ? <ResultList items={results} base={`/${area}/results`}/> : undefined}
   </Room>;
 }

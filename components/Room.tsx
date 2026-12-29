@@ -6,7 +6,7 @@ const icons: Record<string, LucideIcon> = {
   homework: NotebookPen, results: ChartNoAxesColumn, status: ClipboardList, reports: FileText, notices: Megaphone,
 };
 
-/** 역할별 메뉴 틀. 내용(children)이 없으면 빈 안내를 보인다. 남은 메뉴는 K5·K7·K8에서 채운다. */
+/** 역할별 메뉴 틀. 내용(children)이 없으면 빈 안내를 보인다. 남은 메뉴는 K7·K8에서 채운다. */
 export default function Room({area, tab, base = '', switchable, sample = false, family, children}: {
   area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean; family?: string; children?: React.ReactNode;
 }) {
