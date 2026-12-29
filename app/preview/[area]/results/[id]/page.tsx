@@ -11,7 +11,7 @@ export default async function PreviewResult({params, searchParams}: {
 }) {
   const {area, id} = await params;
   if (process.env.VERCEL_ENV === 'production' || !isArea(area)) notFound();
-  const item = sampleResults(area).find(r => r.id === id);
+  const item = sampleResults(area, Date.now()).find(r => r.id === id);
   if (!item) notFound();
   const tab = resultsTab(area);
   // 학부모가 보던 자녀의 목록으로 돌아간다.

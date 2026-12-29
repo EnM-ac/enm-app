@@ -1,13 +1,11 @@
 import {Check, type LucideIcon} from 'lucide-react';
-import {stateOf, type HomeworkItem} from '@/lib/homework';
+import {dueOf, dueText, stateOf, type DueItem} from '@/lib/homework';
 
-type Item = Parameters<typeof stateOf>[0] & Partial<Pick<HomeworkItem, 'open'>>;
-
-/** 숙제 상태 글자. 낼 수 없게 닫힌 숙제는 기한이 지나도 급한 색을 쓰지 않는다. */
-export function State({item}: {item: Item}) {
-  const {label, tone} = stateOf(item);
+/** 숙제 상태 글자. 임박하거나 지났으면 남은 시간이나 지난 날을 쓴다. 낼 수 없게 닫힌 숙제는 기한이 지나도 급한 색을 쓰지 않는다. */
+export function State({item, now}: {item: DueItem; now: number}) {
+  const {label, tone} = stateOf(item, now);
   return <span className="state" data-tone={tone === 'late' && item.open === false ? 'todo' : tone}>
-    {item.graded && <Check size={15} strokeWidth={3} aria-hidden="true"/>}{label}
+    {item.graded && <Check size={15} strokeWidth={3} aria-hidden="true"/>}{dueOf(item, now) ? dueText(item.due_at, now) : label}
   </span>;
 }
 

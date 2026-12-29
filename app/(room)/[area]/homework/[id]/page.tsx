@@ -20,7 +20,7 @@ export default async function HomeworkPage({params}: {params: Promise<{area: str
   const items = await loadTask(id);
   if (items && !items.length) notFound();
   return <Room area={area} tab={tab} switchable={false}>
-    {items ? <HomeworkDetail item={items[0]} base={`/${area}/homework`}>
+    {items ? <HomeworkDetail item={items[0]} base={`/${area}/homework`} now={Date.now()}>
       <HomeworkForm key={items[0].revision} item={items[0]} config={config}/>
     </HomeworkDetail> : <p role="alert" className="error">숙제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>}
   </Room>;

@@ -1,23 +1,28 @@
 import Link from 'next/link';
 import {State} from '@/components/Marks';
-import {subjects, when, type HomeworkItem, type HomeworkTask} from '@/lib/homework';
+import {withQuery} from '@/lib/access';
+import {dueOf, subjects, when, type HomeworkItem, type HomeworkTask} from '@/lib/homework';
+import {dueAll} from '@/lib/schedule';
 
 const Due = ({item}: {item: HomeworkItem}) =>
   <small>{subjects[item.subject]} · <time dateTime={item.due_at}>{when(item.due_at)}</time>까지</small>;
 
-export function HomeworkList({items, base}: {items: HomeworkItem[]; base: string}) {
-  return <ul className="notices">{items.map(item => <li key={item.id}>
-    <Link className="entry" href={`${base}/${item.id}`}>
-      <span><b>{item.title}</b><Due item={item}/></span><span><State item={item}/></span>
+/** data-due는 화면 전체를 먹색으로 바꾸므로 여기 한 곳에만 붙인다. now는 페이지가 한 번 읽은 시각, query는 견본 상태다. */
+export function HomeworkList({items, base, now, query = ''}: {items: HomeworkItem[]; base: string; now: number; query?: string}) {
+  return <ul className="notices" data-due={dueAll(items, now)}>{items.map(item => <li key={item.id}>
+    <Link className="entry" data-urgent={dueOf(item, now) ?? undefined} href={withQuery(`${base}/${item.id}`, query)}>
+      <span><b>{item.title}</b><Due item={item}/></span><span><State item={item} now={now}/></span>
     </Link>
   </li>)}</ul>;
 }
 
 /** children은 제출 칸이다. 답과 사진은 제출 칸이 보여 준다. */
-export function HomeworkDetail({item, base, children}: {item: HomeworkTask; base: string; children: React.ReactNode}) {
+export function HomeworkDetail({item, base, now, query = '', children}: {
+  item: HomeworkTask; base: string; now: number; query?: string; children: React.ReactNode;
+}) {
   return <>
-    <Link className="plain" href={base}>목록으로</Link>
-    <article className="notice"><h2>{item.title}</h2><State item={item}/><Due item={item}/>
+    <Link className="plain" href={withQuery(base, query)}>목록으로</Link>
+    <article className="notice" data-urgent={dueOf(item, now) ?? undefined}><h2>{item.title}</h2><State item={item} now={now}/><Due item={item}/>
       {item.instructions && <p>{item.instructions}</p>}
       <small>문제 {item.problems.join(', ')}</small>
       {item.submitted_at && <small>제출 {when(item.submitted_at)}</small>}

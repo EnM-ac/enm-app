@@ -4,6 +4,9 @@
 /* 운영 화면(components/office)은 원래 색과 글꼴을 그대로 쓴다. */
 :root:has(.office){color-scheme:dark;--bg:#0b1020;--card:#131b2f;--line:#2a3851;--text:#f1f4fc;--soft:#a5b3ca;--tone:#b8abff;--on-tone:#0f1527;--bad:#ffb4b4;--edge:#5a6a87}
 :root:has(.office) body{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+/* 임박하거나 지난 숙제가 있는 학생 숙제 화면은 전체가 먹색이다. 다른 바탕색 규칙보다 항상 뒤에 둔다. */
+:root:has([data-due=soon]),:root:has([data-due=late]){color-scheme:dark;--bg:#1c1b19;--card:#2a2927;--line:#3b3936;--text:#f7f5f0;--soft:#b5b0a7;--tone:#f7f5f0;--on-tone:#1c1b19;
+  --ok:#6fd6a5;--ok-bg:#23392e;--bad:#ff8f80;--bad-bg:#3b3936;--edge:#8f8a80;--fill:#3b3936}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;word-break:keep-all}
 a{color:inherit;text-decoration:none}
@@ -62,6 +65,8 @@ a.plain{display:flex;align-items:center}
 .notices a,.notice{display:grid;gap:6px;padding:16px 18px;overflow-wrap:anywhere}
 .notice{background:var(--card);border-radius:20px}
 .notices .notice{background:none;border-radius:0}
+.notices li:first-child>*{border-top-left-radius:20px;border-top-right-radius:20px}
+.notices li:last-child>*{border-bottom-left-radius:20px;border-bottom-right-radius:20px}
 .notices .entry{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
 .entry>span{display:grid;gap:3px}
 .entry>span+span{justify-items:end;max-width:9.5em;text-align:right}
@@ -72,6 +77,14 @@ a.plain{display:flex;align-items:center}
 .entry .state{justify-self:end}
 .state[data-tone=done]{color:var(--ok)}
 .state[data-tone=late]{color:var(--bad)}
+/* 급한 숙제: 먹색 화면에서는 노랑·빨강 바탕에 먹색 글자, 밝은 화면에서는 먹색 바탕에 노랑·빨강 글자.
+   안쪽 글자가 변수를 따로 읽으므로 변수째 바꾼다. --tone은 초점 테두리가 쓰므로 그대로 둔다. */
+[data-urgent=soon]{--hot:var(--soon)}
+[data-urgent=late]{--hot:var(--late)}
+.room [data-urgent]{--text:#f7f5f0;--soft:#b5b0a7;--bad:#ff6f5c;background:var(--ink);color:var(--text)}
+.room [data-urgent] .state{color:var(--hot)}
+.room [data-due] [data-urgent]{--text:var(--ink);--soft:var(--ink);--bad:var(--ink);background:var(--hot)}
+.room [data-due] [data-urgent] .state{color:var(--ink)}
 .children{flex-wrap:wrap}
 .children a{flex:1 1 auto;text-align:center;overflow-wrap:anywhere}
 .child-name{margin:0;font-size:19px;overflow-wrap:anywhere}
@@ -102,6 +115,8 @@ a.plain{display:flex;align-items:center}
 .tabs{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{flex:1;max-width:226px;min-height:62px;display:grid;place-content:center;justify-items:center;gap:3px;font-size:12px;color:var(--soft)}
 .tabs a[aria-current]{color:var(--tone);font-weight:700}
+:root:has([data-due=soon]) .tabs a[aria-current]{color:var(--soon)}
+:root:has([data-due=late]) .tabs a[aria-current]{color:var(--late)}
 
 /* 휴대폰 가로 화면: 높이가 낮아 하단 메뉴가 본문을 덮으므로 왼쪽 세로줄로 옮긴다. */
 @media (orientation:landscape) and (max-height:480px){
