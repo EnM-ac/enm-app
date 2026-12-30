@@ -56,6 +56,11 @@ do $$ declare u uuid := gen_random_uuid(); s uuid; e uuid; begin
   insert into public.enrollments(student_id,subject,teacher_id,settings_snapshot,created_by)
     select student_id,'english',teacher_id,'{}',created_by from public.enrollments where id=pg_temp.f('ES01')::uuid returning id into e;
   insert into fx values('EN01',e);
+  -- 재원 중이지만 연결된 보호자의 동의가 없는 학생. 리포트를 만들지 않는다.
+  insert into public.students(name,created_by) select '테스트학생4',created_by from public.students where id=pg_temp.f('S01')::uuid returning id into s;
+  insert into fx values('S04',s);
+  insert into public.enrollments(student_id,subject,teacher_id,settings_snapshot,created_by)
+    select s,'math',teacher_id,'{}',created_by from public.enrollments where id=pg_temp.f('ES01')::uuid;
 end $$;
 
 set local role authenticated;
@@ -93,7 +98,8 @@ do $$ begin
     perform private.publish_reports((now() at time zone 'Asia/Seoul')::date+1);
     raise exception 'early';
   exception when raise_exception then assert sqlerrm like '리포트는 마지막 날%', sqlerrm; end;
-  assert private.publish_reports('2026-05-31')=6, '학생 3명의 주간과 월간';
+  assert private.publish_reports('2026-05-31')=6, '동의한 학생 3명의 주간과 월간';
+  assert not exists(select from private.study_reports where student_id=pg_temp.f('S04')::uuid), '동의가 없는 학생';
   assert private.publish_reports('2026-05-31')=0, '다시 실행해도 더 만들지 않는다';
 end $$;
 
@@ -150,11 +156,20 @@ do $$ declare r jsonb; begin
   perform pg_temp.be('P1'); r := public.family_reports();
   assert jsonb_array_length(r)=1 and r#>'{0,reports}'='[]'::jsonb, '동의 철회와 발행 전 리포트';
 end $$;
+reset role;
+do $$ declare old integer; begin
+  select count(*) into old from private.study_reports where student_id=pg_temp.f('S01')::uuid;
+  assert private.publish_reports('2026-06-14')=2, '동의를 철회한 재원생의 리포트는 만들지 않는다';
+  assert old=3 and (select count(*) from private.study_reports where student_id=pg_temp.f('S01')::uuid)=old, '이미 낸 리포트는 그대로';
+  insert into private.guardian_consents(student_id,guardian_user_id,policy_version,items)
+    values(pg_temp.f('S01')::uuid,pg_temp.f('P1')::uuid,'test','{child_data}');
+  assert private.publish_reports('2026-06-21')=3, '다시 동의하면 다음 리포트부터 만든다';
+end $$;
 set local role anon;
 do $$ begin
   begin perform public.family_reports(); exception when insufficient_privilege then return; end;
   raise exception '로그인하지 않은 요청이 통과함';
 end $$;
 reset role;
-select 'PASS: K8 week, month, boundary, score parity, rerun, S5 note, frozen, scope' as verification;
+select 'PASS: K8 week, month, boundary, score parity, rerun, S5 note, frozen, scope, consent' as verification;
 rollback;
