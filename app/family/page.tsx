@@ -24,6 +24,7 @@ export default async function FamilyPage() {
     <main>
       <AppSetup parent pushKey={pushKey()} config={config} full/>
       <Children items={data as Child[]} config={config}/>
+      <Link className="plain" href="/privacy">개인정보 처리방침</Link>
     </main>
   </div>;
 }

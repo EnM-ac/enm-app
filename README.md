@@ -33,12 +33,13 @@ npm run build
 
 ## 가입과 학생 코드 (K2)
 
-- `/join#student=…&class=…&invite=…`: 운영실(S3)이 발급한 초대 링크로 학부모가 가입하고 자녀와 연결한다. 학생당 2명까지다. 동의 문구(`lib/consent.ts`)는 K3에서 채우며, 그전에는 가입 버튼이 꺼져 있다. 서버는 동의 버전과 필수 항목, 자녀 이름이 모두 맞아야 연결한다.
+- `/join#student=…&class=…&invite=…`: 운영실(S3)이 발급한 초대 링크로 학부모가 가입하고 자녀와 연결한다. 학생당 2명까지다. 동의 문구는 `lib/consent.ts`, 운영자 이름·문의처·보유 기간은 `lib/policy.ts`에 있다. 운영 정보가 비어 있으면 가입 버튼이 꺼지고 운영 주소의 `/privacy`에는 '준비 중'만 보인다. 서버는 동의 버전과 필수 항목, 자녀 이름이 모두 맞아야 연결한다.
 - `/family`: 학부모가 자녀 닉네임을 정하고 학생 로그인 코드를 만들거나 바꾼다. 보호자 동의가 없으면 코드가 나오지 않는다.
 - `/start#code=…`: 학생이 코드로 들어온다. Supabase 익명 로그인을 쓰므로 프로젝트 설정에서 켜야 한다.
 - DB 변경은 `supabase/migrations/20261228110000_k2_family.sql`이고 F1과 S3 뒤에 적용한다. `supabase/tests/k2_family.sql`은 빈 시험 DB에서만 실행한다.
 - 학생 화면의 데이터 함수는 `private.family_student(auth.uid())`로 학생을 찾는다. 기존 `study_links`에는 이 앱의 학생이 들어가지 않는다.
-- `/preview/family`는 검수용 견본이다. 운영 배포에서는 404다.
+- `/privacy`: 로그인 없이 여는 개인정보 처리방침. 수집하는 표나 항목이 늘면 `components/Policy.tsx`도 고친다.
+- `/preview/family`, `/preview/consent`는 검수용 견본이다. 운영 배포에서는 404다.
 
 ## 공지 (K9)
 
