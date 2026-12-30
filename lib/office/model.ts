@@ -1,7 +1,7 @@
 import type {AppData, Enrollment, Staff, Student, Subject} from './ops/types';
 import type {Assignment} from './homework';
 import type {Report} from './reports';
-type Notice=never;
+import type {Notice} from './notices';
 
 export type {Subject, Staff};
 export const subjects = {english:'영어',math:'수학'} as const;
