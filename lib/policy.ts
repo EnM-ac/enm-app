@@ -19,5 +19,5 @@ export const operator: Operator | null = {
 };
 
 export const purpose = '숙제 제출과 채점, 학습 결과·리포트·공지 제공, 학부모 알림';
-export const childItems = ['이름, 학년, 과목, 반, 만 14세 미만 여부', '학생 코드, 닉네임', '숙제 답과 사진, 점수, 선생님 코멘트, 리포트'];
+export const childItems = ['이름, 학년, 과목, 반, 만 14세 미만 여부', '학생 코드, 닉네임', '숙제 답과 사진, 점수, 선생님 코멘트, 리포트', '수납 기록(과목, 금액, 날짜)'];
 export const refusal = '동의하지 않을 수 있어요. 다만 이 정보가 없으면 숙제와 리포트를 제공할 수 없어 앱에 가입할 수 없어요.';
