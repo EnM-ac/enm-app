@@ -1,6 +1,7 @@
 'use client';
 import {useRouter} from 'next/navigation';
 import {useState} from 'react';
+import {siteOf} from '@/lib/app';
 import type {Config} from '@/lib/config';
 import {explain} from '@/lib/family';
 import type {HomeworkTask} from '@/lib/homework';
@@ -30,8 +31,8 @@ export function useSubmit(item: HomeworkTask, config: Config | null) {
       setBusy('');
       return;
     }
-    // 학부모 알림(K6)을 보내라고 서버를 깨운다. 실패해도 제출은 이미 끝났다.
-    fetch('/api/push', {method: 'POST', keepalive: true}).catch(() => {});
+    // 학부모 알림(K6)을 보내라고 학부모 앱 서버를 깨운다. 실패해도 제출은 이미 끝났다. 주소가 달라 응답은 읽지 않는다.
+    fetch(siteOf('parent', window.location.origin) + '/api/push', {method: 'POST', mode: 'no-cors', keepalive: true}).catch(() => {});
     // 바꿔 낸 경우 예전 사진은 남겨 두지 않는다.
     if ('photo' in work) await discard(config, item.photos);
     // 새 revision이 오면 화면이 이 칸을 새로 그린다.

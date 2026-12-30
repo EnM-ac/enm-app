@@ -12,7 +12,7 @@ export default async function PreviewNotice({params}: {params: Promise<{area: st
   if (process.env.VERCEL_ENV === 'production' || !isArea(area) || !tab) notFound();
   const item = sampleNotices(area).find(n => n.id === id);
   if (!item) notFound();
-  return <Room area={area} tab={tab} base="/preview" switchable sample>
+  return <Room area={area} tab={tab} base="/preview" sample>
     <NoticeDetail item={item} base={`/preview/${area}/notices`}/>
   </Room>;
 }

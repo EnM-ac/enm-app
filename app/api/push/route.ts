@@ -1,5 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import webpush from 'web-push';
+import {sites} from '@/lib/app';
 import {config} from '@/lib/config';
 import {readPush} from '@/lib/push-config';
 import {deliver, type Target} from '@/lib/push-send';
@@ -24,7 +25,7 @@ export async function POST() {
   const targets = data as Target[];
   if (!targets.length) return reply(204);
 
-  const vapidDetails = {subject: 'https://enm-app.vercel.app', publicKey: push.publicKey, privateKey: push.privateKey};
+  const vapidDetails = {subject: sites.parent, publicKey: push.publicKey, privateKey: push.privateKey};
   // topic: 꺼져 있던 휴대폰에는 종류마다 마지막 알림 하나만 간다.
   const {sent, gone, failed} = await deliver(targets, ({endpoint, keys, kind}) =>
     webpush.sendNotification({endpoint, keys}, JSON.stringify({kind}), {vapidDetails, topic: kind, TTL: 86400, urgency: 'high', timeout: 5000}));

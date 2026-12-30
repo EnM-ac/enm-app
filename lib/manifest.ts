@@ -1,12 +1,14 @@
 import type {MetadataRoute} from 'next';
+import {nameOf} from './app';
 import {iconPath, type LogoKind} from './logo';
 
 export default function manifest(logo: LogoKind = 'both'): MetadataRoute.Manifest {
+  const {name, short, description} = nameOf();
   return {
     id: '/',
-    name: 'EnM 학생·학부모',
-    short_name: 'EnM',
-    description: '숙제와 결과, 리포트, 공지를 확인하는 EnM 학생·학부모 앱',
+    name,
+    short_name: short,
+    description,
     lang: 'ko-KR',
     start_url: '/',
     scope: '/',

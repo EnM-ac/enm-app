@@ -20,7 +20,7 @@ export function canVisit(staff:Staff, tab:string, subject?:string|null) {
     && (!adminMenus.includes(tab) || isAdmin(staff));
 }
 
-// A student-code session has no email, so /office would send it back to login.
+// 학생·학부모 로그인이 남아 있으면 옮기지 않고 선생님 로그인 칸을 보여 준다. /나 /office로 보내면 다시 여기로 돌아온다.
 export function officeLoginDestination(role: import('../access').Role) {
-  return ['owner', 'ops', 'teacher', 'english_lead'].includes(role) ? '/office' : '/';
+  return ['owner', 'ops', 'teacher', 'english_lead'].includes(role) ? '/office' : null;
 }

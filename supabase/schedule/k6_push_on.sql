@@ -10,7 +10,7 @@ end $$;
 create or replace function private.family_push_wake() returns void
 language plpgsql security invoker set search_path = '' as $$
 begin
-  perform net.http_post(url := 'https://enm-app.vercel.app/api/push', timeout_milliseconds := 15000);
+  perform net.http_post(url := 'https://enm-parent.vercel.app/api/push', timeout_milliseconds := 15000);
 end $$;
 commit;
 

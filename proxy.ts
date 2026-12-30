@@ -1,9 +1,15 @@
 import {createServerClient} from '@supabase/ssr';
 import {NextResponse, type NextRequest} from 'next/server';
+import {app, moveTo} from './lib/app';
 import {config as backend} from './lib/config';
 
-/** 로그인 쿠키 갱신만 한다. 권한 확인은 각 화면에서 lib/session.ts로 한다. */
+/** 다른 앱의 화면을 그 앱 주소로 보내고 로그인 쿠키를 갱신한다. 권한 확인은 각 화면에서 lib/session.ts로 한다. */
 export async function proxy(request: NextRequest) {
+  const {pathname, search} = request.nextUrl;
+  if (app && app !== 'office' && pathname.startsWith('/api/office')) return new NextResponse(null, {status: 404});
+  const target = moveTo(pathname);
+  // 초대 토큰과 학생 코드는 # 뒤에 있어 서버에 오지 않고, 브라우저가 옮겨 간 주소에 그대로 붙인다.
+  if (target) return NextResponse.redirect(new URL(target + search, request.url), {headers: {'Cache-Control': 'private, no-store'}});
   let response = NextResponse.next({request});
   if (backend) {
     const client = createServerClient(backend.url, backend.key, {

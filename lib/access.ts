@@ -37,7 +37,7 @@ export function resultsTab(area: Area): Tab {
 }
 
 export function canOpen(area: Area, role: Role): boolean {
-  return role === 'owner' || role === area;
+  return role === area;
 }
 
 /** 로그인 뒤 처음 열 화면. 열 수 있는 화면이 없으면 null. */

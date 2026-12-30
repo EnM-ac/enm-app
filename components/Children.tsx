@@ -3,6 +3,7 @@ import {useRouter} from 'next/navigation';
 import {useState, type FormEvent} from 'react';
 import {Users} from 'lucide-react';
 import {Empty} from '@/components/Marks';
+import {siteOf} from '@/lib/app';
 import type {Config} from '@/lib/config';
 import {explain, family, showCode, startUrl, type Child} from '@/lib/family';
 
@@ -52,7 +53,7 @@ function ChildCard({child, config}: {child: Child; config: Config | null}) {
     if (!code) return;
     setError('');
     try {
-      await navigator.clipboard.writeText(startUrl(window.location.origin, code));
+      await navigator.clipboard.writeText(startUrl(siteOf('student', window.location.origin), code));
       setDone('로그인 링크를 복사했어요. 자녀에게만 보내 주세요.');
     } catch {
       setError('복사하지 못했어요. 위 코드를 직접 알려 주세요.');
