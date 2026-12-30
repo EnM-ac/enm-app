@@ -25,6 +25,10 @@ export function HomeworkBoard({items, base, now, stage, view, query = ''}: {
   </div>;
 }
 
+/** 문제 풀이 위쪽의 숙제 카드. 화면 전체는 그대로 두고 급한 숙제면 이 카드만 먹색이다. */
+export const SolveCard = ({item, now}: {item: HomeworkTask; now: number}) =>
+  <p className="solve-card" data-urgent={dueOf(item, now) ?? undefined}><b>{item.title}</b><State item={item} now={now}/></p>;
+
 /** query로 온 화면(목록·일정)에 돌아간다. children은 제출 칸이다. 답과 사진은 제출 칸이 보여 준다. */
 export function HomeworkDetail({item, base, now, query = '', children}: {
   item: HomeworkTask; base: string; now: number; query?: string; children: React.ReactNode;

@@ -1,23 +1,20 @@
 'use client';
-import {useRouter} from 'next/navigation';
 import {useEffect, useState, type ChangeEvent, type FormEvent} from 'react';
+import {useSubmit} from '@/components/useSubmit';
 import type {Config} from '@/lib/config';
 import {explain} from '@/lib/family';
 import {takesAnswers, type HomeworkTask} from '@/lib/homework';
-import {discard, openPhoto, PhotoError, shrink, upload} from '@/lib/photo';
-import {createClient} from '@/lib/supabase/browser';
+import {openPhoto, PhotoError, shrink} from '@/lib/photo';
 
 /** config가 null이면 견본이다. 입력은 되지만 아무것도 보내지 않는다. */
 export default function HomeworkForm({item, config}: {item: HomeworkTask; config: Config | null}) {
-  const router = useRouter();
+  const {busy, setBusy, error, setError, send, reload} = useSubmit(item, config);
   const typed = takesAnswers(item.kind);
   const locked = item.graded || !item.open;
   const submitted = item.photos.at(-1);
   const [answers, setAnswers] = useState(item.answers);
   const [photo, setPhoto] = useState<Blob>();
   const [shown, setShown] = useState<string>();
-  const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
 
   // 새로 고른 사진이 있으면 그것을, 없으면 이미 낸 사진을 보여 준다.
   useEffect(() => {
@@ -55,27 +52,7 @@ export default function HomeworkForm({item, config}: {item: HomeworkTask; config
     event.preventDefault();
     if (busy || !config) return;
     if (typed && !window.confirm(`${blank ? `비어 있는 문제 ${blank}개는 오답으로 채점돼요. ` : ''}제출하면 바로 채점되고 다시 낼 수 없어요. 제출할까요?`)) return;
-    setBusy('제출 중…');
-    setError('');
-    let path: string | undefined;
-    try {
-      if (!typed) path = await upload(config, item.id, photo!);
-      const {error} = await createClient(config).rpc('family_homework', {
-        action: 'submit', payload: {id: item.id, revision: item.revision, ...(typed ? {answers} : {photo: path})},
-      });
-      if (error) throw error;
-    } catch (e) {
-      if (path) await discard(config, [path]);
-      setError(e instanceof PhotoError ? e.message : explain(e));
-      setBusy('');
-      return;
-    }
-    // 학부모 알림(K6)을 보내라고 서버를 깨운다. 실패해도 제출은 이미 끝났다.
-    fetch('/api/push', {method: 'POST', keepalive: true}).catch(() => {});
-    // 바꿔 낸 경우 예전 사진은 남겨 두지 않는다.
-    if (!typed) await discard(config, item.photos);
-    // 새 revision이 오면 화면이 이 칸을 새로 그린다.
-    router.refresh();
+    await send(typed ? {answers} : {photo: photo!});
   }
 
   const blank = item.items.filter(q => !answers[q.no]?.trim()).length;
@@ -96,7 +73,7 @@ export default function HomeworkForm({item, config}: {item: HomeworkTask; config
       </div>}
     </>}
     {error && <p role="alert" className="error">{error}</p>}
-    {error && <button type="button" className="plain" disabled={Boolean(busy)} onClick={() => router.refresh()}>숙제 새로 불러오기</button>}
+    {error && <button type="button" className="plain" disabled={Boolean(busy)} onClick={reload}>숙제 새로 불러오기</button>}
     {item.graded ? <p>채점이 끝나 다시 낼 수 없어요.</p>
       : !item.open ? <p>지금은 제출할 수 없는 숙제예요. 선생님께 물어봐 주세요.</p>
       : <>

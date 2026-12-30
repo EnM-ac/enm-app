@@ -1,11 +1,14 @@
 import {notFound, redirect} from 'next/navigation';
-import {HomeworkDetail} from '@/components/Homework';
+import {HomeworkDetail, SolveCard} from '@/components/Homework';
 import HomeworkForm from '@/components/HomeworkForm';
 import Room from '@/components/Room';
-import {canOpen, isArea, tabOf} from '@/lib/access';
+import Solve from '@/components/Solve';
+import {canOpen, isArea, tabOf, withQuery} from '@/lib/access';
 import {config} from '@/lib/config';
+import {loadGrades} from '@/lib/grades-load';
 import {loadTask} from '@/lib/homework-load';
 import {getSession} from '@/lib/session';
+import {solves, stageOf} from '@/lib/stage';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,10 +23,14 @@ export default async function HomeworkPage({params, searchParams}: {
   // 관리자는 학생 화면 틀만 본다. 숙제는 학생 코드로 들어온 기기에서만 열린다.
   if (session.role !== 'student') notFound();
   const query = (await searchParams).view === 'schedule' ? 'view=schedule' : '';
-  const items = await loadTask(id);
+  const [items, grades] = await Promise.all([loadTask(id), loadGrades()]);
   if (items && !items.length) notFound();
+  const stage = stageOf(grades[0]?.grade), base = `/${area}/homework`, now = Date.now();
+  if (items && solves(stage, items[0])) return <Room area={area} tab={tab} switchable={false} focus>
+    <Solve key={items[0].revision} item={items[0]} config={config} stage={stage} close={withQuery(base, query)}><SolveCard item={items[0]} now={now}/></Solve>
+  </Room>;
   return <Room area={area} tab={tab} switchable={false}>
-    {items ? <HomeworkDetail item={items[0]} base={`/${area}/homework`} now={Date.now()} query={query}>
+    {items ? <HomeworkDetail item={items[0]} base={base} now={now} query={query}>
       <HomeworkForm key={items[0].revision} item={items[0]} config={config}/>
     </HomeworkDetail> : <p role="alert" className="error">숙제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>}
   </Room>;
