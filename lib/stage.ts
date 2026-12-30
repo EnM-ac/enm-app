@@ -15,6 +15,13 @@ export function stageOf(grade: unknown): Stage {
   return text.includes('고') ? 'high' : 'middle';
 }
 
+/** 학년 함수의 답을 읽는다. 학년은 화면 모양에만 쓰므로 실패하면 빈 목록이고, 화면은 중학생 모양으로 열린다.
+    PGRST202는 K11 마이그레이션을 아직 적용하지 않은 DB다. 예정된 상태라 기록하지 않는다. */
+export function readGrades({data, error}: {data: unknown; error: {code?: string} | null}): Grade[] {
+  if (error && error.code !== 'PGRST202') console.error('학년 확인 실패', error.code);
+  return !error && Array.isArray(data) ? data : [];
+}
+
 export const isYoung = (stage: Stage) => stage === 'lower' || stage === 'upper';
 
 /** 한 문제씩 푸는 화면을 쓰는 숙제. 채점됐거나 닫힌 숙제, 사진 숙제는 원래 화면을 쓴다. */

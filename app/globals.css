@@ -356,7 +356,8 @@ a.plain{display:flex;align-items:center}
   .room>:not(.tabs){max-width:680px;margin-inline:auto}
   .room:has(.solve){--rail:0px;padding-left:max(18px,env(safe-area-inset-left))}
   .hw-band{margin-inline:0;border-radius:18px}
-  .scene{height:130px}
+  .hw-hello{grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .scene{width:190px;height:122px}
   .tabs{inset:0 auto 0 0;width:var(--rail);flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .tabs a{flex:0 1 72px;max-width:none;min-height:44px}
 }

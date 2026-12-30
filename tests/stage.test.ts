@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import type {HomeworkTask} from '../lib/homework';
-import {solves, stageOf} from '../lib/stage';
+import {readGrades, solves, stageOf} from '../lib/stage';
 
 test('학년 글자를 화면 종류로 바꾼다', () => {
   const cases = {
-    lower: ['초1', '초2', '초3', '초등 3학년', '초등학교 1학년', '초', '초등', '예비초1', ' 초 3 ', '3학년(초등)', '초등 저학년'],
+    lower: ['초1', '초2', '초3', '초등 3학년', '초등학교 1학년', '초', '초등', '예비초1', ' 초 3 ', '3학년(초등)', '초등 저학년', '초등 고학년'],
     upper: ['초4', '초5', '초6', '초등 6학년', '초등학교4학년', '예비 초4', '초6(예비중1)'],
     middle: ['중1', '중2', '중학교 3학년', '예비 중1', '중등'],
     high: ['고1', '고3', '고등학교 2학년', '예비고1', '예비 고1', '중3(예비고1)', '고등'],
@@ -32,4 +32,16 @@ test('학년별 바탕색은 먹색 화면 규칙보다 앞에 있어 먹색이 
   const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
   assert.ok(css.lastIndexOf(':root:has([data-stage=high]){') > 0);
   assert.ok(css.lastIndexOf(':root:has([data-stage=high]){') < css.indexOf(':root:has([data-due=soon]),'));
+});
+
+test('학년 함수가 없거나 실패하거나 모양이 다르면 빈 목록이라 중학생 화면이 된다', t => {
+  const log = t.mock.method(console, 'error', () => {});
+  const rows = [{id: 'a', grade: '초3'}];
+  assert.deepEqual(readGrades({data: rows, error: null}), rows);
+  assert.deepEqual(readGrades({data: null, error: {code: 'PGRST202'}}), []);
+  assert.equal(log.mock.callCount(), 0);
+  assert.deepEqual(readGrades({data: rows, error: {code: '57014'}}), []);
+  assert.deepEqual(log.mock.calls[0].arguments, ['학년 확인 실패', '57014']);
+  for (const data of [null, undefined, {}, '초3']) assert.deepEqual(readGrades({data, error: null}), []);
+  assert.equal(stageOf(readGrades({data: null, error: {code: 'PGRST202'}})[0]?.grade), 'middle');
 });

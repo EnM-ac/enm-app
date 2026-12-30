@@ -95,7 +95,7 @@ function Middle({items, now, link}: Props) {
   </div>;
 }
 
-/** 고등학생: 상자 없이 기한 지난, 오늘까지, 다가오는, 끝낸 순서로 나눈 목록. */
+/** 고등학생: 상자 없이 기한 지난, 오늘까지, 다가오는, 닫힌, 끝낸 순서로 나눈 목록. */
 function High({items, now, link}: Props) {
   const {left, closed, finished} = sortHomework(items, now), {late, today, ahead} = agendaOf(left, now);
   const line: Row = item => {
@@ -106,7 +106,7 @@ function High({items, now, link}: Props) {
       {!done && <small><Left item={item} now={now}/></small>}
     </Link></li>;
   };
-  const groups = [['기한 지난 숙제', late], ['오늘까지', today], ['다가오는 숙제', [...ahead, ...closed]]] as const;
+  const groups = [['기한 지난 숙제', late], ['오늘까지', today], ['다가오는 숙제', ahead], ['지금 낼 수 없는 숙제', closed]] as const;
   return <div className="hw-high">
     {groups.map(([name, list]) => list.length > 0 && <section key={name}><h2>{name}</h2><ul>{list.map(line)}</ul></section>)}
     {finished.length > 0 && <section className="over"><h2>끝낸 숙제 {finished.length}개</h2>
