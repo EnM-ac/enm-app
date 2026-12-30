@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {consentItemIds, consentVersion} from '../lib/consent';
+import {explain, inviteUrl, outsideKakao, parseInvite, showCode, startUrl, studentLoginCode} from '../lib/family';
+
+const invite = {student: 'S01', class: '중2 A&B반', invite: 'a'.repeat(64)};
+
+test('운영실이 만든 초대 링크를 그대로 읽는다', () => {
+  const link = new URL(inviteUrl('https://enm.example', invite));
+  assert.equal(link.pathname + link.search, '/join');
+  assert.deepEqual(parseInvite(link.hash), invite);
+});
+
+test('빠지거나 바뀐 초대 링크는 거절한다', () => {
+  for (const hash of ['', '#', '#student=S01', `#student=1&class=A&invite=${invite.invite}`,
+    `#student=S01&class=%20&invite=${invite.invite}`, '#student=S01&class=A&invite=xyz']) assert.equal(parseInvite(hash), null);
+});
+
+test('학생 코드는 띄어쓰기·하이픈·소문자·헷갈리는 글자를 받아 준다', () => {
+  assert.equal(studentLoginCode(' abcde-01oil '), 'ABCDE01011');
+  assert.equal(studentLoginCode(showCode('0123456789')), '0123456789');
+  for (const bad of ['', '12345', 'ABCDE-0123U', '0123456789A']) assert.equal(studentLoginCode(bad), '');
+});
+
+test('코드는 서버로 전송되지 않는 # 뒤에만 넣는다', () => {
+  const link = new URL(startUrl('https://enm.example', '0123456789'));
+  assert.equal(link.pathname + link.search, '/start');
+  assert.equal(link.hash, '#code=0123456789');
+});
+
+test('카카오톡 안에서만 바깥 브라우저로 여는 버튼을 만든다', () => {
+  const url = inviteUrl('https://enm.example', invite);
+  const target = outsideKakao('Mozilla/5.0 (Linux; Android 16) KAKAOTALK 26.1.0', url);
+  assert.equal(new URL(target!).searchParams.get('url'), url);
+  assert.equal(outsideKakao('Mozilla/5.0 (iPhone) Safari/604.1', url), null);
+});
+
+test('서버가 직접 쓴 안내만 보여 주고 내부 오류는 숨긴다', () => {
+  assert.equal(explain({code: 'P0001', message: '사용할 수 없는 초대 링크예요.'}), '사용할 수 없는 초대 링크예요.');
+  assert.doesNotMatch(explain({code: '42P01', message: 'relation private.x does not exist'}), /private/);
+  assert.match(explain({code: 'PGRST202'}), /준비 중/);
+  assert.match(explain(undefined), /다시 시도/);
+});
+
+test('화면을 열기만 해서는 가입이나 로그인이 일어나지 않는다', () => {
+  for (const file of ['app/join/JoinForm.tsx', 'app/start/StartForm.tsx']) {
+    const [effect] = readFileSync(file, 'utf8').match(/useEffect\([\s\S]*?\n  \}, \[\]\);/) ?? [];
+    assert.ok(effect);
+    assert.doesNotMatch(effect, /family\(|auth\.|sign/);
+  }
+});
+
+test('화면과 서버의 동의 버전·필수 항목이 같다', () => {
+  const sql = readFileSync('supabase/migrations/20261228110000_k2_family.sql', 'utf8');
+  assert.equal(sql.match(/function private\.consent_version\(\)[\s\S]*?select '([^']+)'/)?.[1], consentVersion);
+  const items = sql.match(/function private\.consent_items\(\)[\s\S]*?select array\[([^\]]+)\]/)?.[1];
+  assert.deepEqual(items?.split(',').map(item => item.trim().replaceAll("'", '')), [...consentItemIds]);
+});

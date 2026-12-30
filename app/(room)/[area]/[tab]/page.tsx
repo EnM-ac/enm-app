@@ -12,5 +12,6 @@ export default async function RoomPage({params}: {params: Promise<{area: string;
   const session = await getSession();
   // 로그인 전, 확인 실패, 다른 역할이면 첫 화면이 알맞은 안내로 보낸다.
   if (session.state !== 'ready' || !canOpen(area, session.role)) redirect('/');
-  return <Room area={area} tab={tab} switchable={session.role === 'owner'}/>;
+  return <Room area={area} tab={tab} switchable={session.role === 'owner'}
+    family={session.role === 'parent' ? '/family' : undefined}/>;
 }
