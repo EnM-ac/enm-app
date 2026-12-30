@@ -1,5 +1,5 @@
 import type {AppData, Enrollment, Staff, Student, Subject} from './ops/types';
-type Assignment={id:string;enrollment_id:string;title:string;submitted_at:string|null;graded_at:string|null};
+import type {Assignment} from './homework';
 type Report=never;
 type Notice=never;
 
