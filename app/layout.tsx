@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   icons: {icon: '/icon-192.png', apple: '/icon-180.png'},
   appleWebApp: {capable: true, title: 'EnM', statusBarStyle: 'default'},
 };
-export const viewport: Viewport = {themeColor: '#F2F4F7', width: 'device-width', initialScale: 1, viewportFit: 'cover'};
+// 휴대폰이 다크모드여도 브라우저가 색을 바꾸지 않게 한다. 숙제 기한의 먹색은 앱이 직접 칠하므로 그대로다.
+export const viewport: Viewport = {colorScheme: 'only light', themeColor: '#F2F4F7', width: 'device-width', initialScale: 1, viewportFit: 'cover'};
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return <html lang="ko"><body><RegisterWorker/>{children}</body></html>;

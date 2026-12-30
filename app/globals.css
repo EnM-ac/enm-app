@@ -1,5 +1,5 @@
 /* 파랑(--tone)은 누를 곳, 초록(--ok)은 완료·정답, 빨강(--bad)은 지남·오답·오류에만 쓴다. */
-:root{color-scheme:light;--bg:#f2f4f7;--card:#ffffff;--line:#e3e7ec;--text:#191f28;--soft:#5f6b7a;--tone:#1a5ce6;--on-tone:#ffffff;
+:root{color-scheme:only light;--bg:#f2f4f7;--card:#ffffff;--line:#e3e7ec;--text:#191f28;--soft:#5f6b7a;--tone:#1a5ce6;--on-tone:#ffffff;
   --ok:#0a7a4b;--ok-bg:#d9f2e4;--bad:#c8321f;--bad-bg:#fdeeeb;--edge:#7a8696;--fill:#eceff3;--ink:#1c1b19;--soon:#fdb200;--late:#ff6f5c;
   --swap:#e3e7ec;--swap-text:#4f5a68;--swap-on:#ffffff}
 /* 학년별 바탕색. 숙제 목록과 초등 문제 풀이에만 쓴다. 아래의 먹색 규칙이 이기도록 앞에 둔다. */
@@ -7,7 +7,7 @@
 :root:has([data-stage=middle]){--bg:#fbf6ee;--line:#e6ddcf;--swap:#ebe2d3}
 :root:has([data-stage=upper]),:root:has([data-stage=high]){--bg:#ffffff;--swap:#eceff3}
 /* 임박하거나 지난 숙제가 있는 학생 숙제 화면은 전체가 먹색이다. 다른 바탕색 규칙보다 항상 뒤에 둔다. */
-:root:has([data-due=soon]),:root:has([data-due=late]){color-scheme:dark;--bg:#1c1b19;--card:#2a2927;--line:#3b3936;--text:#f7f5f0;--soft:#b5b0a7;--tone:#f7f5f0;--on-tone:#1c1b19;
+:root:has([data-due=soon]),:root:has([data-due=late]){color-scheme:only dark;--bg:#1c1b19;--card:#2a2927;--line:#3b3936;--text:#f7f5f0;--soft:#b5b0a7;--tone:#f7f5f0;--on-tone:#1c1b19;
   --ok:#6fd6a5;--ok-bg:#23392e;--bad:#ff8f80;--bad-bg:#3b3936;--edge:#8f8a80;--fill:#3b3936;--swap:#3b3936;--swap-text:#c9c5bd;--swap-on:#5a564f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;word-break:keep-all}
