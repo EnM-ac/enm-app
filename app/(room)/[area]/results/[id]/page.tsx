@@ -21,7 +21,7 @@ export default async function ResultPage({params, searchParams}: {
   // 학부모가 보던 자녀의 목록으로 돌아간다.
   const {child} = await searchParams;
   const back = `/${area}/${tab.id}` + (area === 'parent' && typeof child === 'string' ? `?child=${encodeURIComponent(child)}` : '');
-  return <Room area={area} tab={tab} logo={await loadLogo()} switchable={session.role === 'owner'} family={session.role === 'parent' ? '/family' : undefined}>
+  return <Room area={area} tab={tab} logo={await loadLogo()} family={session.role === 'parent' ? '/family' : undefined}>
     {items ? <ResultDetail item={items[0]} back={back}/>
       : <p role="alert" className="error">결과를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>}
   </Room>;

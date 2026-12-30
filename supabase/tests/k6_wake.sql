@@ -18,7 +18,7 @@ do $$ declare a uuid; s uuid; p uuid; session uuid; begin
   insert into private.family_push_devices(endpoint,user_id,session_id,keys) values('https://fcm.googleapis.com/x',p,session,'{}');
   assert private.publish_reports('2026-05-31')=6;
   assert (select count(*) from private.family_push_events)=6;
-  assert (select array_agg(url) from net.calls)=array['https://enm-app.vercel.app/api/push'], '여러 명을 한 번에 저장해도 한 번만 깨운다';
+  assert (select array_agg(url) from net.calls)=array['https://enm-parent.vercel.app/api/push'], '여러 명을 한 번에 저장해도 한 번만 깨운다';
 end $$;
 select 'PASS: K6 wake once per transaction, no device no call' as verification;
 rollback;

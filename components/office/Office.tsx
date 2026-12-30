@@ -153,7 +153,6 @@ export default function Office({initial,preview=false,initialTab,initialSubject}
           onChange={e=>choosePersona(e.target.value as Persona)}>
           <option value="owner">관리자</option><option value="english">영어 강사</option><option value="math">수학 강사</option>
         </select></label>:<>
-          {staff.role==='owner'&&<a href="/student/homework" className="muted">학생 앱</a>}
           <button className="icon" aria-label="새로고침" disabled={busy} onClick={()=>{fail('');refresh().catch(e=>fail(e.message));}}><RefreshCw size={18}/></button>
           <form action="/auth/signout" method="post"><button className="icon" aria-label="로그아웃"><LogOut size={19}/></button></form>
         </>}

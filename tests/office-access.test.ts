@@ -29,6 +29,6 @@ test('운영실 로그인은 강사와 관리자만 운영실로 보내며 학�
     assert.equal(officeLoginDestination(role), '/office');
   }
   for (const role of ['student','parent','unlinked'] as const) {
-    assert.equal(officeLoginDestination(role), '/');
+    assert.equal(officeLoginDestination(role), null);
   }
 });

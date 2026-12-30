@@ -19,10 +19,10 @@ export default async function PreviewHomework({params, searchParams}: {
   const now = Date.now(), back = [query, search.view === 'schedule' && 'view=schedule'].filter(Boolean).join('&');
   const item = homework(now).find(h => h.id === id);
   if (!item) notFound();
-  if (solves(stage, item)) return <Room area={area} tab={tab} base="/preview" switchable sample focus>
+  if (solves(stage, item)) return <Room area={area} tab={tab} base="/preview" sample focus>
     <Solve item={item} config={null} stage={stage} close={withQuery(`/preview/${area}/homework`, back)}><SolveCard item={item} now={now}/></Solve>
   </Room>;
-  return <Room area={area} tab={tab} base="/preview" switchable sample>
+  return <Room area={area} tab={tab} base="/preview" sample>
     <HomeworkDetail item={item} base={`/preview/${area}/homework`} now={now} query={back}><HomeworkForm item={item} config={null}/></HomeworkDetail>
   </Room>;
 }

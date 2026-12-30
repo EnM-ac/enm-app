@@ -33,7 +33,7 @@ export default async function PreviewPage({params, searchParams}: {
   const reports = search.grade === undefined ? sampleReports : sampleYoungReports;
   const listing = id === 'homework' && view !== 'schedule';
   const status = sampleStatus(now, due);
-  return <Room area={area} tab={tab} base="/preview" switchable sample logo={logoOf([search.subject])}
+  return <Room area={area} tab={tab} base="/preview" sample logo={logoOf([search.subject])}
     family={area === 'parent' ? '/preview/family' : undefined}
     title={listing ? <HomeworkHead items={homework(now)} now={now} stage={stage}/> : undefined}>
     {id === 'notices' ? <NoticeList items={sampleNotices(area)} base={`/preview/${area}/notices`}/>

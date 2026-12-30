@@ -1,6 +1,7 @@
 'use client';
 
 import {useCallback, useEffect, useRef, useState, type FormEvent} from 'react';
+import {siteOf} from '@/lib/app';
 import type {OfficeProps} from '@/lib/office/model';
 import {parentInviteUrl, studentAccess, studentCode, subjectStudents} from '@/lib/office/students';
 
@@ -136,7 +137,7 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
     try {
       const result = await run('invite', {student_id: student.id});
       if (document.hidden || current !== generation.current) return;
-      setInviteLink(parentInviteUrl(window.location.origin, result));
+      setInviteLink(parentInviteUrl(siteOf('parent', window.location.origin), result));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '링크를 발급하지 못했어요.');
     }
@@ -149,7 +150,7 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
     try {
       const result = await run('reissue', {student_id: student.id});
       if (document.hidden || current !== generation.current) return;
-      setAccess(studentAccess(window.location.origin, result?.login_code));
+      setAccess(studentAccess(siteOf('student', window.location.origin), result?.login_code));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '학생 로그인 코드를 확인하지 못했어요.');
     }

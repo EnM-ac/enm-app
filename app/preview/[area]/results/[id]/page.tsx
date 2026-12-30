@@ -17,7 +17,7 @@ export default async function PreviewResult({params, searchParams}: {
   // 학부모가 보던 자녀의 목록으로 돌아간다.
   const {child} = await searchParams;
   const back = `/preview/${area}/${tab.id}` + (area === 'parent' && typeof child === 'string' ? `?child=${encodeURIComponent(child)}` : '');
-  return <Room area={area} tab={tab} base="/preview" switchable sample family={area === 'parent' ? '/preview/family' : undefined}>
+  return <Room area={area} tab={tab} base="/preview" sample family={area === 'parent' ? '/preview/family' : undefined}>
     <ResultDetail item={item} back={back}/>
   </Room>;
 }

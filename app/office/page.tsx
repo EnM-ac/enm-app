@@ -20,7 +20,6 @@ export default async function OfficePage({searchParams}:{searchParams:Promise<Re
     return <Card title="운영실을 열 수 없어요">
       <p>{e instanceof OfficeError?e.message:'연결 상태를 확인하고 다시 시도해 주세요.'}</p>
       <a className="button" href="/office">운영실 다시 열기</a>
-      <a href="/">기본 화면</a>
       <form method="post" action="/auth/signout"><button className="plain">로그아웃</button></form>
     </Card>;
   }
