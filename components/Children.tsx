@@ -17,6 +17,9 @@ function ChildCard({child, config}: {child: Child; config: Config | null}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  // 목록을 다시 읽는 동안에도 옛 코드가 아니라 방금 받은 코드를 보여 준다. 목록이 바뀌면 목록의 값을 쓴다.
+  const [issued, setIssued] = useState<{code: string; before: string | null}>();
+  const code = issued && issued.before === child.login_code ? issued.code : child.login_code;
 
   async function run(action: string, payload: object, message: string) {
     if (busy || !config) return;
@@ -24,7 +27,8 @@ function ChildCard({child, config}: {child: Child; config: Config | null}) {
     setError('');
     setDone('');
     try {
-      await family(config, action, {student_id: child.id, ...payload});
+      const result = await family<{login_code?: string}>(config, action, {student_id: child.id, ...payload});
+      if (result.login_code) setIssued({code: result.login_code, before: child.login_code});
       setDone(message);
       router.refresh();
     } catch (e) {
@@ -45,10 +49,10 @@ function ChildCard({child, config}: {child: Child; config: Config | null}) {
   }
 
   async function copy() {
-    if (!child.login_code) return;
+    if (!code) return;
     setError('');
     try {
-      await navigator.clipboard.writeText(startUrl(window.location.origin, child.login_code));
+      await navigator.clipboard.writeText(startUrl(window.location.origin, code));
       setDone('로그인 링크를 복사했어요. 자녀에게만 보내 주세요.');
     } catch {
       setError('복사하지 못했어요. 위 코드를 직접 알려 주세요.');
@@ -65,10 +69,10 @@ function ChildCard({child, config}: {child: Child; config: Config | null}) {
     <div className="login-code">
       <b>학생 로그인 코드</b>
       {!child.consented && <p>보호자 동의를 마치면 코드를 만들 수 있어요.</p>}
-      {child.consented && !child.login_code &&
+      {child.consented && !code &&
         <button className="button" disabled={busy || !config} onClick={() => run('issue', {}, '학생 코드를 만들었어요.')}>학생 코드 만들기</button>}
-      {child.login_code && <>
-        <output>{showCode(child.login_code)}</output>
+      {code && <>
+        <output>{showCode(code)}</output>
         <button className="button" onClick={copy}>로그인 링크 복사</button>
         <button className="plain" disabled={busy || !config} onClick={reissue}>새 코드로 바꾸기</button>
       </>}
