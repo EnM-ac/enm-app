@@ -5,6 +5,7 @@ const actions:Record<string,string[]> = {
     'money.post','money.reverse','billing.invoice.save','billing.payment.link','billing.payment.unlink',
     'cs.ticket.save','cs.note.add','followup.save','settings.publish','staff.save'],
   office_homework:['assign'],
+  office_grading:['compare','grade'],
   office_students:['register','invite','unlink','reissue'],
 };
 export function rpcFor(action:string) {
