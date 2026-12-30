@@ -1,0 +1,123 @@
+.office{
+  --tone:#83cdff;--wash:#18344e;--raised:#18233a;
+  --bottom:calc(66px + env(safe-area-inset-bottom));
+  min-height:100svh;max-width:1136px;margin:auto;overflow-wrap:anywhere;
+  font-size:15px;letter-spacing:-.015em;padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))
+}
+.office :where(h2,h3,h4,ul,ol,dl,figure,fieldset){margin:0}
+.office h1{font-size:26px;font-weight:750}
+.office h2{font-size:18px;line-height:1.45;letter-spacing:-.025em}
+.office h3{font-size:16px}
+.office .help,.office .muted,.office small{color:var(--soft);font-size:13px;font-weight:450;line-height:1.55}
+.office .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.office :where(.row,.stack,.fields,.grid2,.list)>*{min-width:0;max-width:100%}
+.office .stack,.office .list{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.office .list{gap:10px}
+.office .grid2,.office .fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.office .panel,.office .item,.office .empty-state{border-radius:18px;border:1px solid var(--line);background:var(--card);padding:21px}
+.office .item{padding:16px;border-radius:14px}
+.office .panel .item{background:var(--bg)}
+.office .item p,.office .panel p{font-size:14px}
+.office .empty-state{padding:35px 15px;text-align:center;color:var(--soft)}
+.office .panel .empty-state{border:0}
+.office .pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:30px;background:var(--wash);color:var(--tone);font-weight:650;font-size:12px;line-height:1.55}
+.office label{min-width:0;font-weight:550}
+.office :is(input,textarea,select){
+  min-width:0;max-width:100%;width:100%;height:auto;min-height:45px;padding:10px 12px;
+  font:inherit;font-size:16px;line-height:1.35;border:1px solid #425472;border-radius:11px;
+  background:var(--bg);color:var(--text);font-weight:450
+}
+.office textarea{resize:vertical;min-height:88px}
+.office input::placeholder,.office textarea::placeholder{color:#93a1ba}
+.office :is(input,textarea,select):focus{border-color:var(--tone)}
+.office input:is([type=checkbox],[type=radio]){min-height:19px;height:19px;width:19px;flex-shrink:0;accent-color:var(--tone);margin:0}
+.office .check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.office label.check:has(:checked){color:var(--tone)}
+.office summary{cursor:pointer;color:var(--tone);padding:6px 0;font-weight:600}
+.office button{border:0;background:transparent;color:inherit;letter-spacing:inherit}
+.office button:disabled,.office select:disabled{cursor:not-allowed;opacity:.54}
+.office .icon{color:var(--soft)}
+.office :is(.primary,.secondary,.danger){display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:10px 15px;min-height:44px;line-height:1.4;border-radius:12px;font-size:14px;font-weight:650}
+.office .primary{background:var(--tone);color:var(--bg)}
+.office .secondary{border:1px solid #3b4b67;color:var(--text)}
+.office .danger{border:1px solid #76414e;color:#ffb5bd}
+.office .segmented{display:flex;align-items:stretch;gap:3px;flex-wrap:wrap;max-width:100%;padding:3px;border-radius:13px;border:1px solid var(--line);background:var(--bg)}
+.office .segmented button{flex:1 1 auto;border-radius:10px;padding:8px 11px;min-height:40px;font-size:14px;font-weight:550;color:var(--soft)}
+.office .segmented button[aria-pressed=true]{background:var(--wash);color:var(--tone);font-weight:700}
+.office .subject button{padding:7px 17px;min-height:37px}
+.office .page-title{margin-bottom:20px;min-height:46px}
+.office .sample{margin-bottom:18px}
+.office-head{display:flex;min-height:72px;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.office-head .brand{display:flex;align-items:baseline;gap:8px;font-weight:550;color:var(--soft);font-size:15px}
+.office-head .brand span{font-size:23px;letter-spacing:-.055em;color:var(--text);font-weight:800}
+.office-head .row{gap:2px}
+.office .persona select{font-size:14px;min-height:39px;width:auto}
+.office-frame{display:grid;grid-template-columns:184px minmax(0,1fr);gap:38px;padding-top:26px}
+.office-frame main{max-width:818px;width:100%;margin:0 auto}
+.office nav button{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;color:var(--soft);gap:12px;min-height:46px;padding:10px 14px;border-radius:12px;font-size:15px;font-weight:550}
+.office .rail{position:sticky;top:14px;align-self:start;max-height:calc(100svh - 28px);overflow-y:auto}
+.office .rail small{display:block;margin:15px 12px 7px;padding-top:16px;border-top:1px solid var(--line);font-size:12px}
+.office nav button[aria-current]{background:var(--wash);color:var(--tone);font-weight:700}
+.office :is(.dock,.office-more,.shade){display:none}
+.office .statbox{display:grid;gap:14px}
+.office .statbox button{display:grid;justify-items:start;grid-template-columns:auto 1fr;align-items:center;gap:9px;color:var(--soft);padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:18px;font-size:14px;text-align:left;font-weight:600}
+.office .statbox strong{grid-column:1 / -1;font-size:32px;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums}
+.office .statbox svg,.office .slot>svg{color:var(--tone)}
+.office .statbox button:nth-of-type(2) svg{color:#72e0c5}
+.office .statbox button:nth-of-type(3) svg{color:#b8abff}
+.office .slot{width:100%;display:flex;text-align:left;align-items:center;gap:20px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.office .slot small{display:block;margin-top:3px}
+.office .slot .clock{padding-right:18px;border-right:2px solid var(--tone);font-weight:700;font-variant-numeric:tabular-nums}
+.office .grow{flex:1;min-width:0}
+.office .office-error,.office .office-toast{position:sticky;top:8px;z-index:12;padding:13px 16px;border-radius:13px;background:#622d3d;color:white;font-size:14px;margin-bottom:14px}
+.office .office-toast{background:#144940}
+.office img{max-width:100%;height:auto}
+.office code{overflow-wrap:anywhere;white-space:normal}
+.office a:not([class]){color:var(--tone);text-decoration:underline}
+@media(hover:hover){
+  .office button:not(:disabled):hover{filter:brightness(1.16)}
+  .office nav button:not([aria-current]):hover,.office .secondary:hover,.office .slot:hover{background:var(--raised)}
+}
+@media(max-width:800px){
+  .office{padding-bottom:calc(var(--bottom) + 24px);max-width:714px}
+  .office-frame{display:block;padding-top:18px}
+  .office .rail{display:none}
+  .office-head{min-height:61px}
+  .office .dock,.office .office-more,.office .shade{display:flex;position:fixed;inset:auto 0 0;z-index:21}
+  .office .dock{background:var(--card);border-top:1px solid var(--line);justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+  .office .dock button{flex-direction:column;flex:1;min-width:0;max-width:150px;padding:0;min-height:65px;gap:4px;border-radius:0;font-size:12px;justify-content:center}
+  .office .dock button[aria-current]{background:transparent}
+  .office .shade{inset:0;background:#030815ad;z-index:19}
+  .office .office-more{bottom:var(--bottom);background:var(--card);padding:8px 18px 22px;border-radius:22px 22px 0 0;display:block;max-height:calc(100svh - var(--bottom) - 8px);overflow:auto;z-index:20}
+  .office .office-more nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .office .office-more nav button{min-height:50px}
+  .office .panel{padding:17px}
+}
+@media(max-width:550px){
+  .office{padding-inline:16px}
+  .office .stack{gap:14px}
+  .office .fields{grid-template-columns:minmax(0,1fr)}
+  .office .grid2{gap:9px}
+  .office .item{padding:14px}
+  .office h1{font-size:23px}
+  .office h2{font-size:17px}
+  .office .statbox{gap:8px}
+  .office .statbox button{display:flex;flex-direction:column;align-items:flex-start;padding:14px 12px;gap:6px;font-size:13px;border-radius:15px}
+  .office .statbox strong{font-size:27px}
+  .office .slot{gap:10px;padding:10px 0}
+  .office .slot .clock{padding-right:10px}
+  .office .page-title{margin-bottom:16px}
+  .office .subject button{padding-inline:12px}
+  .office .sample{font-size:12px;padding:8px 10px}
+  .office .office-more nav button{padding:9px}
+  .office .segmented button{font-size:13px;padding-inline:9px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  .office{--bottom:0px;--left:calc(74px + env(safe-area-inset-left));padding-left:calc(var(--left) + 14px)}
+  .office .rail{display:none}
+  .office-frame{display:block}
+  .office .dock{display:flex;position:fixed;inset:0 auto 0 0;flex-direction:column;width:var(--left);padding:0 0 env(safe-area-inset-bottom) env(safe-area-inset-left);border-right:1px solid var(--line);background:var(--card);overflow:auto;z-index:21}
+  .office .dock button{min-height:48px;justify-content:center;flex-direction:column;padding:2px;gap:0;font-size:12px}
+  .office .office-more{display:block;position:fixed;inset:0 0 0 var(--left);z-index:20;overflow:auto;background:var(--card);padding:10px 16px;border-radius:0;max-height:100svh}
+  .office .office-more nav{display:grid;grid-template-columns:1fr 1fr}
+}

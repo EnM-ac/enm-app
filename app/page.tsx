@@ -10,6 +10,7 @@ export default async function Home() {
   if (session.state === 'signed-out') redirect('/login');
   if (session.state === 'error')
     return <Notice title="지금은 불러올 수 없어요" body="연결 상태를 확인한 뒤 다시 열어 주세요." retry/>;
+  if (['teacher','english_lead','ops'].includes(session.role)) redirect('/office');
   const home = homeFor(session.role);
   if (home) redirect(home);
   if (session.role === 'unlinked')
