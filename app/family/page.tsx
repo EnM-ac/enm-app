@@ -19,6 +19,7 @@ export default async function FamilyPage() {
   }
   return <div className="room" data-area="parent">
     <header><strong>자녀 관리</strong><Link className="plain back" href="/">돌아가기</Link></header>
-    <main><Children items={data as Child[]} config={config}/></main>
+    <main><Children items={data as Child[]} config={config}/>
+      <Link className="plain" href="/privacy">개인정보 처리방침</Link></main>
   </div>;
 }
