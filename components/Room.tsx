@@ -6,9 +6,9 @@ const icons: Record<string, LucideIcon> = {
   homework: NotebookPen, results: ChartNoAxesColumn, status: ClipboardList, reports: FileText, notices: Megaphone,
 };
 
-/** 역할별 메뉴의 빈 틀. 내용은 K4·K5·K7·K8·K9에서 채운다. */
-export default function Room({area, tab, base = '', switchable, sample = false, family}: {
-  area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean; family?: string;
+/** 역할별 메뉴 틀. 내용(children)이 없으면 빈 안내를 보인다. 남은 메뉴는 K4·K5·K7·K8에서 채운다. */
+export default function Room({area, tab, base = '', switchable, sample = false, family, children}: {
+  area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean; family?: string; children?: React.ReactNode;
 }) {
   return <div className="room" data-area={area}>
     <header>
@@ -22,8 +22,8 @@ export default function Room({area, tab, base = '', switchable, sample = false, 
         <button className="icon" aria-label="로그아웃" title="로그아웃"><LogOut size={19}/></button>
       </form>}
     </header>
-    {sample && <p className="sample">메뉴 틀 확인용 화면이에요. 로그인하지 않았고 데이터도 없어요.</p>}
-    <main><h1>{tab.label}</h1><p className="empty">{tab.empty}</p></main>
+    {sample && <p className="sample">화면 확인용 견본이에요. 로그인하지 않았고 내용은 가짜예요.</p>}
+    <main><h1>{tab.label}</h1>{children ?? <p className="empty">{tab.empty}</p>}</main>
     <nav aria-label="메뉴" className="tabs">
       {menu[area].map(item => {
         const Icon = icons[item.id];

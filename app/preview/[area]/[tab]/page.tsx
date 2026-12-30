@@ -1,6 +1,8 @@
 import {notFound} from 'next/navigation';
+import {NoticeList} from '@/components/Notices';
 import Room from '@/components/Room';
 import {isArea, tabOf} from '@/lib/access';
+import {sampleNotices} from '@/lib/sample';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,5 +12,7 @@ export default async function PreviewPage({params}: {params: Promise<{area: stri
   const tab = tabOf(area, id);
   if (process.env.VERCEL_ENV === 'production' || !isArea(area) || !tab) notFound();
   return <Room area={area} tab={tab} base="/preview" switchable sample
-    family={area === 'parent' ? '/preview/family' : undefined}/>;
+    family={area === 'parent' ? '/preview/family' : undefined}>
+    {id === 'notices' ? <NoticeList items={sampleNotices(area)} base={`/preview/${area}/notices`}/> : undefined}
+  </Room>;
 }
