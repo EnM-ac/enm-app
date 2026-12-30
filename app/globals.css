@@ -43,6 +43,15 @@ a.plain{display:flex;align-items:center}
 .invite{padding:12px 14px;border-radius:12px;background:var(--bg);color:var(--text)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}
 .check input{width:22px;height:22px;flex:none}
+.consent{display:grid;gap:10px;margin:0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.consent legend{padding:0 6px;font-size:14px;font-weight:700}
+.consent dl{margin:0;display:grid;gap:4px;font-size:14px}
+.consent dt{font-weight:600}
+.consent dd{margin:0 0 6px;color:var(--soft)}
+.policy{display:grid;gap:10px}
+.policy h2{margin:14px 0 0;font-size:17px}
+.policy ul{margin:0;padding-left:20px;color:var(--soft);font-size:15px}
+.policy b{color:var(--text)}
 .code{letter-spacing:.08em;text-transform:uppercase}
 .child{display:grid;gap:18px;padding:20px;background:var(--card);border-radius:20px}
 .child h2{margin:0;font-size:19px;overflow-wrap:anywhere}

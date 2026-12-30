@@ -1,9 +1,11 @@
 'use client';
 import {useEffect, useState, type FormEvent} from 'react';
+import Consent from '@/components/Consent';
 import OpenOutside from '@/components/OpenOutside';
 import type {Config} from '@/lib/config';
 import {consentForm} from '@/lib/consent';
 import {explain, family, inviteUrl, keepSignedIn, parseInvite, type Invite} from '@/lib/family';
+import {operator} from '@/lib/policy';
 import {createClient} from '@/lib/supabase/browser';
 
 export default function JoinForm({config, signedIn: initial}: {config: Config | null; signedIn: boolean}) {
@@ -92,9 +94,7 @@ export default function JoinForm({config, signedIn: initial}: {config: Config | 
       </>}
       <label>자녀 이름<input name="child_name" required maxLength={80} autoComplete="off"/></label>
       <p>선생님이 등록한 이름과 같은지만 확인하고, 입력한 값은 따로 저장하지 않아요.</p>
-      {consentForm?.items.map(item => <label key={item.id} className="check">
-        <input type="checkbox" name="consent" value={item.id} required/>{item.label}
-      </label>)}
+      {operator && <Consent operator={operator}/>}
       {!consentForm && <p role="status" className="error">보호자 동의 화면을 준비하고 있어요. 준비가 끝나면 가입할 수 있어요.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {!config && <p role="status" className="error">로그인 서버가 아직 연결되지 않았어요.</p>}
