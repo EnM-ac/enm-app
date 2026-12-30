@@ -55,7 +55,7 @@ test('확인할 숙제는 최근에 지난 것부터, 그다음 기한이 가까
 
 const plain = (id: string, due: string, more: object = {}) => ({id, due_at: new Date(`${due}:00+09:00`).toISOString(), submitted_at: null as string | null, graded: false, open: true, ...more});
 const wednesday = Date.parse('2026-12-30T12:00:00+09:00');
-const ids = (items: {id: string}[]) => items.map(item => item.id).join('');
+const joined = (items: {id: string}[]) => items.map(item => item.id).join('');
 
 test('남은 숙제는 기한과 상관없이 낼 수 있는 미제출 전체이고, 이번 주는 서울 월~일의 기한으로 센다', () => {
   const sent = {submitted_at: '2026-12-29T03:00:00Z'};
@@ -64,7 +64,7 @@ test('남은 숙제는 기한과 상관없이 낼 수 있는 미제출 전체이
     plain('e', '2027-01-04T00:00', {submitted_at: '2026-12-30T01:00:00Z'}), plain('f', '2026-12-27T23:59', {...sent, graded: true}),
     plain('g', '2026-12-30T22:00', {open: false}), plain('h', '2026-12-29T22:00', {submitted_at: '2026-12-28T03:00:00Z', graded: true, open: false}),
   ], wednesday);
-  assert.deepEqual([ids(left), ids(closed), ids(finished)], ['bca', 'g', 'edfh']);
+  assert.deepEqual([joined(left), joined(closed), joined(finished)], ['bca', 'g', 'edfh']);
   // c(일요일 밤), d(월요일 0시), h(닫혔지만 낸 숙제). 닫힌 미제출 g는 세지 않는다.
   assert.deepEqual(week, {done: 2, total: 3});
   assert.deepEqual(sortHomework([], wednesday).week, {done: 0, total: 0});
@@ -80,5 +80,5 @@ test('큰 카드는 가장 급한 임박, 가장 최근에 지난 것, 가장 �
 test('고등학생 묶음: 지난 숙제, 오늘까지, 다가오는 숙제. 내일 아침이 기한이면 임박이어도 다가오는 숙제다', () => {
   const {left} = sortHomework([plain('t', '2026-12-31T10:00'), plain('s', '2026-12-30T23:59'), plain('r', '2026-12-30T09:00'), plain('n', '2027-01-02T22:00')], wednesday);
   const {late, today, ahead} = agendaOf(left, wednesday);
-  assert.deepEqual([late, today, ahead].map(ids), ['r', 's', 'tn']);
+  assert.deepEqual([late, today, ahead].map(joined), ['r', 's', 'tn']);
 });

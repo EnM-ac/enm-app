@@ -52,9 +52,9 @@ export function summaryOf(report: Report) {
   return {
     assigned, submitted, missing: assigned - submitted, late: sum('late'), waiting: submitted - sum('graded'),
     questions: sum('questions'), correct: sum('correct'), rate: Math.round(submitted / assigned * 100),
-    subjects: all.map(({subject, assigned: n, submitted: handed, earned, total, questions, correct}) => {
+    subjects: all.map(({subject, earned, total, questions, correct}) => {
       const points = earned !== null && !!total;
-      return {subject, assigned: n, submitted: handed, points, score: points ? `${earned}/${total}점` : questions ? `${correct}/${questions}문제` : '채점된 숙제 없음'};
+      return {subject, points, score: points ? `${earned}/${total}점` : questions ? `${correct}/${questions}문제` : '채점된 숙제 없음'};
     }),
   };
 }
