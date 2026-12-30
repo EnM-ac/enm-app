@@ -3,6 +3,11 @@
 begin;
 set local plpgsql.check_asserts = on;
 
+-- Test-only neutral settings for a schema-only empty database; rolled back with fixtures.
+insert into public.settings_versions(revision, values)
+select 1, jsonb_build_object('lesson_buffer_minutes', 0)
+where not exists (select 1 from public.settings_versions);
+
 create temp table fixture (key text primary key, value text not null) on commit drop;
 grant select,insert on fixture to authenticated;
 create function pg_temp.f(text) returns text language sql stable as $$
@@ -114,3 +119,50 @@ begin
   end loop;
 end $$;
 reset role;
+-- Legacy teacher email assignment must use a verified, dedicated login.
+insert into auth.users(id,email,aud,role,created_at,updated_at) values (gen_random_uuid(),'unverified@example.invalid','authenticated','authenticated',now(),now());
+set local role authenticated;
+do $$
+declare email text; req jsonb;
+begin
+perform pg_temp.be('admin');
+foreach email in array array['S01@example.invalid','parent@example.invalid','unverified@example.invalid','missing@example.invalid'] loop
+begin
+req:=jsonb_build_object('id',pg_temp.f('staff_math'),'email',email,'request_id',gen_random_uuid());
+perform public.app_mutate('staff.assign_email',req);
+raise exception 'unexpectedly assigned %',email;
+exception when raise_exception then
+assert sqlerrm='인증된 강사 전용 로그인 계정이 필요해요.', sqlerrm;
+end;
+end loop;
+perform public.app_mutate('staff.assign_email',jsonb_build_object('id',pg_temp.f('staff_math'),'email','outsider@example.invalid','request_id',gen_random_uuid()));
+perform public.app_mutate('staff.assign_email',jsonb_build_object('id',pg_temp.f('staff_math'),'email','math@example.invalid','request_id',gen_random_uuid()));
+end $$;
+reset role;
+do $$ begin assert exists(select 1 from public.staff where id=pg_temp.f('staff_math')::uuid and email='math@example.invalid'); end $$;
+-- A teacher with a scheduled lesson cannot be deactivated after enrollment ends.
+savepoint scheduled_guard;
+set local role authenticated;
+select pg_temp.be('math');
+select public.office_core('session.bulk',jsonb_build_object('enrollment_id',pg_temp.f('enrollment_math'),'starts_at','2027-02-01T09:00Z','ends_at','2027-02-01T10:00Z','repeat_count',1,'request_id',gen_random_uuid()));
+reset role;
+update public.enrollments set status='ended' where id=pg_temp.f('enrollment_math')::uuid;
+insert into fixture select 'math_updated',updated_at::text from public.staff where id=pg_temp.f('staff_math')::uuid;
+set local role authenticated;
+select pg_temp.be('admin');
+do $$ begin
+begin
+perform public.office_core('staff.save',jsonb_build_object('id',pg_temp.f('staff_math'),'name','테스트강사 math','subject','math','active',false,'updated_at',pg_temp.f('math_updated')));
+raise exception 'unexpectedly deactivated with a scheduled lesson';
+exception when raise_exception then
+assert sqlerrm='담당 수강과 예정 수업을 먼저 정리해 주세요.',sqlerrm;
+end;
+end $$;
+reset role;
+update public.sessions set status='cancelled' where enrollment_id=pg_temp.f('enrollment_math')::uuid;
+set local role authenticated;
+select pg_temp.be('admin');
+select public.office_core('staff.save',jsonb_build_object('id',pg_temp.f('staff_math'),'name','테스트강사 math','subject','math','active',false,'updated_at',pg_temp.f('math_updated')));
+reset role;
+do $$ begin assert not (select active from public.staff where id=pg_temp.f('staff_math')::uuid); end $$;
+rollback to savepoint scheduled_guard;

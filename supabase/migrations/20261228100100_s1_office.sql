@@ -42,7 +42,35 @@ begin
   end loop;
 end $$;
 
--- 기존의 공개 쓰기 경로도 보호한다. 기존 운영실 관리자는 원래 함수를 그대로 이용한다.
+-- Validate legacy teacher email changes with the same dedicated-account rule.
+create function private.office_check_legacy_teacher_email(action text,payload jsonb) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+if action is distinct from 'staff.assign_email' then return; end if;
+if (private.office_actor()).role <> 'owner' then return; end if;
+perform 1 from public.staff where id=nullif(payload->>'id','')::uuid and role in ('teacher','english_lead') for update;
+if found and nullif(btrim(payload->>'email'),'') is not null and not exists (
+select 1 from auth.users u where lower(u.email)=lower(btrim(payload->>'email'))
+and private.study_verified(u.id)
+and not exists(select 1 from private.guardian_links where user_id=u.id)
+and not exists(select 1 from private.study_links where user_id=u.id)
+) then
+raise exception '인증된 강사 전용 로그인 계정이 필요해요.';
+end if;
+end $$;
+revoke all on function private.office_check_legacy_teacher_email(text,jsonb) from public,anon,authenticated;
+do $owners$
+declare owner_name name;
+begin
+for owner_name in select distinct pg_get_userbyid(p.proowner) from pg_proc p where p.oid in (
+  to_regprocedure('public.app_mutate(text,jsonb)'),to_regprocedure('public.cs_mutate(text,jsonb)'),
+  to_regprocedure('public.billing_mutate(text,jsonb)'),to_regprocedure('public.learning_mutate(text,jsonb)'),
+  to_regprocedure('public.followup_mutate(text,jsonb)')) loop
+  execute format('grant execute on function private.office_check_legacy_teacher_email(text,jsonb) to %I',owner_name);
+  end loop;
+  end $owners$;
+
+  -- 기존의 공개 쓰기 경로도 보호한다. 기존 운영실 관리자는 원래 함수를 그대로 이용한다.
 do $legacy$
 declare r record;
 begin
@@ -56,6 +84,8 @@ begin
       language plpgsql security definer set search_path='' as $fn$
       begin
         if not private.office_admin() then raise exception '관리자 전용이에요.' using errcode='42501'; end if;
+        perform private.office_check_legacy_teacher_email(action,payload);
+
         return private.%I(action,payload);
       end $fn$;
     $ddl$,r.api,r.impl);
@@ -166,9 +196,11 @@ begin
          or exists(select from public.sessions where teacher_id=t.id and subject<>sub) then
         raise exception '기존 수업과 과목이 달라요. 별도 강사 계정을 사용해 주세요.';
       end if;
-      if coalesce((payload->>'active')::boolean,false)=false and exists(
-          select from public.enrollments where teacher_id=t.id and status='active') then
-        raise exception '담당 수강을 먼저 다른 선생님에게 배정해 주세요.';
+      if coalesce((payload->>'active')::boolean,t.active)=false and (
+        exists(select 1 from public.enrollments where teacher_id=t.id and status='active')
+        or exists(select 1 from public.sessions where teacher_id=t.id and status='scheduled')
+        ) then
+        raise exception '담당 수강과 예정 수업을 먼저 정리해 주세요.';
       end if;
       update public.staff set name=btrim(payload->>'name'),role='teacher',subjects=array[sub],
         active=coalesce((payload->>'active')::boolean,t.active) where id=target returning * into t;
