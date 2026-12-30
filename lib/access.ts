@@ -45,3 +45,6 @@ export function homeFor(role: Role): string | null {
   const area = (['student', 'parent'] as const).find(a => canOpen(a, role));
   return area ? `/${area}/${menu[area][0].id}` : null;
 }
+
+/** 주소에 쿼리를 붙인다. 빈 값은 뺀다. */
+export const withQuery = (path: string, ...query: string[]) => [path, query.filter(Boolean).join('&')].filter(Boolean).join('?');

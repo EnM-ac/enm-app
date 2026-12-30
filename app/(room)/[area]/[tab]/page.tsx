@@ -1,6 +1,6 @@
 import {notFound, redirect} from 'next/navigation';
 import AppSetup from '@/components/AppSetup';
-import {HomeworkList} from '@/components/Homework';
+import {HomeworkBoard} from '@/components/Homework';
 import {NoticeList} from '@/components/Notices';
 import {ReportBoard} from '@/components/Reports';
 import {ResultList} from '@/components/Results';
@@ -20,7 +20,7 @@ import {loadStatus} from '@/lib/status-load';
 export const dynamic = 'force-dynamic';
 
 export default async function RoomPage({params, searchParams}: {
-  params: Promise<{area: string; tab: string}>; searchParams: Promise<{child?: string | string[]}>;
+  params: Promise<{area: string; tab: string}>; searchParams: Promise<{child?: string | string[]; view?: string | string[]}>;
 }) {
   const {area, tab: id} = await params;
   const tab = tabOf(area, id);
@@ -33,9 +33,10 @@ export default async function RoomPage({params, searchParams}: {
   const results = id === 'results' ? await loadResults() : undefined;
   const status = id === 'status' ? await loadStatus() : undefined;
   const reports = id === 'reports' ? await loadReports() : undefined;
-  const {child: chosen} = await searchParams;
+  const {child: chosen, view} = await searchParams;
   const child = status ? pickChild(status, chosen) : undefined;
   const reader = reports ? pickChild(reports, chosen) : undefined;
+  const now = Date.now();
   // 역할마다 첫 메뉴에서만 설치와 알림을 안내한다.
   const setup = config && session.role === area && id === menu[area][0].id
     && <AppSetup parent={area === 'parent'} pushKey={pushKey()} config={config}/>;
@@ -47,9 +48,9 @@ export default async function RoomPage({params, searchParams}: {
       : status === null ? <p role="alert" className="error">제출 현황을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : reports === null ? <p role="alert" className="error">리포트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : notices?.length ? <NoticeList items={notices} base={`/${area}/notices`}/>
-      : homework?.length ? <HomeworkList items={homework} base={`/${area}/homework`}/>
+      : homework?.length ? <HomeworkBoard items={homework} base={`/${area}/homework`} now={now} view={view}/>
       : results?.length ? <ResultList items={results} base={`/${area}/results`}/>
-      : status && child ? <StatusBoard items={status} current={child} base={`/${area}/status`} results={`/${area}/results`}/>
+      : status && child ? <StatusBoard items={status} current={child} base={`/${area}/status`} now={now} results={`/${area}/results`}/>
       : reports && reader ? <ReportBoard items={reports} current={reader} base={`/${area}/reports`} results={`/${area}/results`}/> : undefined}
   </Room>;
 }

@@ -18,6 +18,7 @@ export default function JoinForm({config, signedIn: initial}: {config: Config | 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [mailed, setMailed] = useState(false);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     function read() {
@@ -74,6 +75,13 @@ export default function JoinForm({config, signedIn: initial}: {config: Config | 
 
   if (!checked) return <p role="status">초대 링크를 확인하고 있어요.</p>;
   if (!invite) return <p role="alert" className="error">초대 링크를 다시 열어 주세요. 링크가 없다면 선생님께 요청해 주세요.</p>;
+  if (!started) return <div className="welcome">
+    <h2>자녀의 보호자로 초대받았어요</h2>
+    <p>{invite.student} · {invite.class}</p>
+    <p>숙제 제출과 결과, 리포트를 이 앱에서 볼 수 있어요.</p>
+    <OpenOutside url={link}/>
+    <button type="button" className="button" onClick={() => setStarted(true)}>시작하기</button>
+  </div>;
   return <>
     <OpenOutside url={link}/>
     <p className="invite"><b>{invite.student}</b> {invite.class}</p>

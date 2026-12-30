@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default function PreviewSetup() {
   if (process.env.VERCEL_ENV === 'production') notFound();
   return <div className="room" data-area="parent">
-    <header><strong>설치·알림 안내</strong></header>
+    <header><h1>설치·알림 안내</h1></header>
     <p className="sample">화면 확인용 견본이에요. 실제로는 기기에 맞는 것 하나만 보여요.</p>
     <main>
       {([['학생: 설치 전', <SetupCard view="install" parent={false} full/>],

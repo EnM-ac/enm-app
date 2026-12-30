@@ -23,7 +23,7 @@ npm run dev
 | `/login` | 이메일·비밀번호 로그인 |
 | `/student/homework`, `results`, `notices` | 학생 메뉴: 숙제, 결과, 공지 |
 | `/parent/status`, `reports`, `notices` | 학부모 메뉴: 제출 현황, 리포트, 공지 |
-| `/preview/student/homework`, `/preview/parent/status` | 로그인 없이 메뉴 틀만 확인. 데이터가 없고 운영 배포에서는 404 |
+| `/preview/student/homework`, `/preview/parent/status` | 로그인 없이 메뉴 틀만 확인. 가짜 데이터이고 운영 배포에서는 404. `?due=soon`, `late`, `both`로 기한 임박·지남 상태를 본다 |
 
 역할은 요청마다 공유 백엔드의 `portals('role')`로 확인한다.
 

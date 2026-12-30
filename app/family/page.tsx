@@ -20,7 +20,7 @@ export default async function FamilyPage() {
     return <Notice title="지금은 불러올 수 없어요" body="연결 상태를 확인한 뒤 다시 열어 주세요." retry/>;
   }
   return <div className="room" data-area="parent">
-    <header><strong>자녀 관리</strong><Link className="plain back" href="/">돌아가기</Link></header>
+    <header><h1>자녀 관리</h1><Link className="plain back" href="/">돌아가기</Link></header>
     <main>
       <AppSetup parent pushKey={pushKey()} config={config} full/>
       <Children items={data as Child[]} config={config}/>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resultsTab} from '../lib/access';
-import {fit, stateOf, takesAnswers, type HomeworkItem} from '../lib/homework';
+import {dueOf, dueText, fit, seoulDay, stateOf, takesAnswers, type HomeworkItem} from '../lib/homework';
 import {linesOf, scoreOf, type ResultTask} from '../lib/results';
 
 const item: HomeworkItem = {id: '1', title: 't', subject: 'math', due_at: '2027-01-05T13:00:00Z', submitted_at: null, graded: false, kind: 'photo', open: true};
@@ -18,6 +18,47 @@ test('숙제 상태는 채점, 제출, 기한 순서로 정한다', () => {
   assert.equal(stateOf(item, after).tone, 'late');
   assert.equal(stateOf({...item, submitted_at: '2027-01-06T00:00:00Z'}, after).label, '제출됨');
   assert.equal(stateOf({...item, submitted_at: '2027-01-06T00:00:00Z', graded: true}, after).label, '채점 완료');
+});
+
+const due = Date.parse(item.due_at); // 2027-01-05 (화) 22:00 KST
+const minute = 60_000, hour = 60 * minute, dayMs = 24 * hour;
+
+test('24시간 전부터 기한 정각까지는 임박, 1ms라도 지나면 지남이다', () => {
+  for (const [now, state, text] of [
+    [due - dayMs - 1, null, ''], [due - dayMs, 'soon', '24시간 남음'], [due - 10 * hour + minute, 'soon', '9시간 남음'],
+    [due - hour, 'soon', '1시간 남음'], [due - hour + 1000, 'soon', '59분 남음'], [due - minute, 'soon', '1분 남음'],
+    [due - minute + 1, 'soon', '1분 미만 남음'], [due, 'soon', '1분 미만 남음'], [due + 1, 'late', '기한 지남'],
+  ] as const) {
+    assert.equal(dueOf(item, now), state, `${now - due}`);
+    if (state) assert.equal(dueText(item.due_at, now), text);
+  }
+});
+
+test('지난 날은 서울 날짜로 센다', () => {
+  const at = (value: string) => dueText(item.due_at, Date.parse(value));
+  assert.equal(at('2027-01-05T23:59:59+09:00'), '기한 지남');
+  assert.equal(at('2027-01-06T00:00:00+09:00'), '하루 지남');
+  assert.equal(at('2027-01-07T00:00:00+09:00'), '2일 지남');
+  assert.equal(at('2027-01-14T12:00:00+09:00'), '9일 지남');
+  assert.equal(seoulDay(Date.parse('1970-01-01T23:59:59+09:00')), 0);
+  assert.equal(seoulDay(Date.parse('1970-01-02T00:00:00+09:00')), 1);
+});
+
+test('냈거나 채점됐거나 낼 수 없는 숙제는 임박도 지남도 아니다', () => {
+  for (const now of [due - hour, due + dayMs]) {
+    assert.equal(dueOf({...item, submitted_at: '2027-01-06T00:00:00Z'}, now), null);
+    assert.equal(dueOf({...item, graded: true}, now), null);
+    assert.equal(dueOf({...item, open: false}, now), null);
+  }
+});
+
+test('지남은 상태 글자의 지남과 항상 같고, open이 없으면 열린 숙제로 본다', () => {
+  const {open: _, ...parent} = item;
+  for (const gap of [-3 * dayMs, -dayMs, -1, 0, 1, dayMs, 9 * dayMs]) {
+    const now = due + gap;
+    assert.equal(dueOf(item, now) === 'late', stateOf(item, now).tone === 'late');
+    assert.equal(dueOf(parent, now), dueOf(item, now));
+  }
 });
 
 test('큰 사진은 비율을 지켜 줄이고 작은 사진은 키우지 않는다', () => {
