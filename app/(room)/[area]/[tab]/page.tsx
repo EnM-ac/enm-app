@@ -33,14 +33,15 @@ export default async function RoomPage({params, searchParams}: {
   if (session.state !== 'ready' || !canOpen(area, session.role)) redirect('/');
   const notices = id === 'notices' ? await loadNotices() : undefined;
   // 학년은 화면 모양만 고른다. 읽지 못하면 중학생 화면이다.
-  const [homework, grades] = id === 'homework' ? await Promise.all([loadHomework(), loadGrades()]) : [undefined, []];
-  const stage = stageOf(grades[0]?.grade);
+  const [homework, reports, grades] = await Promise.all([id === 'homework' ? loadHomework() : undefined, id === 'reports' ? loadReports() : undefined,
+    id === 'homework' || id === 'reports' ? loadGrades() : []]);
   const results = id === 'results' ? await loadResults() : undefined;
   const status = id === 'status' ? await loadStatus() : undefined;
-  const reports = id === 'reports' ? await loadReports() : undefined;
   const {child: chosen, view} = await searchParams;
   const child = status ? pickChild(status, chosen) : undefined;
   const reader = reports ? pickChild(reports, chosen) : undefined;
+  // 학부모는 지금 보는 자녀의 학년을, 학생은 본인 학년을 쓴다.
+  const stage = stageOf(reader ? grades.find(g => g.id === reader.id)?.grade : grades[0]?.grade);
   const now = Date.now();
   // 역할마다 첫 메뉴에서만 설치와 알림을 안내한다.
   const setup = config && session.role === area && id === menu[area][0].id
@@ -57,6 +58,6 @@ export default async function RoomPage({params, searchParams}: {
       : homework?.length ? <HomeworkBoard items={homework} base={`/${area}/homework`} now={now} stage={stage} view={view}/>
       : results?.length ? <ResultList items={results} base={`/${area}/results`}/>
       : status && child ? <StatusBoard items={status} current={child} base={`/${area}/status`} now={now} results={`/${area}/results`}/>
-      : reports && reader ? <ReportBoard items={reports} current={reader} base={`/${area}/reports`} results={`/${area}/results`}/> : undefined}
+      : reports && reader ? <ReportBoard items={reports} current={reader} base={`/${area}/reports`} results={`/${area}/results`} stage={stage}/> : undefined}
   </Room>;
 }

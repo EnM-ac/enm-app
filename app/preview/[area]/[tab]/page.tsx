@@ -8,7 +8,7 @@ import {ResultList} from '@/components/Results';
 import Room from '@/components/Room';
 import {StatusBoard} from '@/components/Status';
 import {isArea, tabOf, withQuery} from '@/lib/access';
-import {sampleNotices, sampleReports, sampleResults, sampleStatus, sampleView} from '@/lib/sample';
+import {sampleNotices, sampleReports, sampleResults, sampleStatus, sampleView, sampleYoungReports} from '@/lib/sample';
 import {stageOf} from '@/lib/stage';
 import {pickChild} from '@/lib/status';
 
@@ -23,6 +23,8 @@ export default async function PreviewPage({params, searchParams}: {
   if (process.env.VERCEL_ENV === 'production' || !isArea(area) || !tab) notFound();
   const search = await searchParams, {child, view} = search;
   const now = Date.now(), {due, stage, query, homework} = sampleView(search);
+  // 학년을 고르면 초등 자녀의 견본 리포트를 연다. 모양은 고른 학년을 따른다.
+  const reports = search.grade === undefined ? sampleReports : sampleYoungReports;
   const listing = id === 'homework' && view !== 'schedule';
   const status = sampleStatus(now, due);
   return <Room area={area} tab={tab} base="/preview" switchable sample
@@ -36,7 +38,7 @@ export default async function PreviewPage({params, searchParams}: {
       : id === 'results' ? <ResultList items={sampleResults(area, now)} base={`/preview/${area}/results`}/>
       : id === 'status' ? <StatusBoard items={status} current={pickChild(status, child)!} now={now} query={query}
         base={`/preview/${area}/status`} results={`/preview/${area}/results`}/>
-      : id === 'reports' ? <ReportBoard items={sampleReports} current={pickChild(sampleReports, child)!}
-        base={`/preview/${area}/reports`} results={`/preview/${area}/results`}/> : undefined}
+      : id === 'reports' ? <ReportBoard items={reports} current={pickChild(reports, child)!}
+        base={`/preview/${area}/reports`} results={`/preview/${area}/results`} stage={stage} query={query}/> : undefined}
   </Room>;
 }
