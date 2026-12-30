@@ -64,6 +64,8 @@ test('동의에는 알려야 할 네 가지가 있고 미리 체크하지 않는
   for (const title of ['이용 목적', '수집 항목', '보유 기간', '거부할 권리']) assert.match(view, new RegExp(`<dt>${title}</dt>`));
   // 처리방침 4번과 같은 기간이어야 한다.
   for (const file of [view, readFileSync('components/Policy.tsx', 'utf8')]) assert.match(file, /신고기한이 지난 날부터 5년 동안 보관/);
+  // 보유 기간에 적은 수납 기록은 수집 항목에도 있어야 한다.
+  assert.match(readFileSync('lib/policy.ts', 'utf8'), /childItems = .*수납 기록/);
   assert.doesNotMatch(view, /checked|defaultChecked/i);
 });
 
