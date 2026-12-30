@@ -1,5 +1,6 @@
 import type {HomeworkTask} from './homework';
 import type {NoticeItem} from './notices';
+import type {ResultTask} from './results';
 import type {Area} from './access';
 
 /** 검수용 가짜 공지. 운영 배포의 /preview는 404다. */
@@ -26,3 +27,15 @@ export const sampleHomework: HomeworkTask[] = [
   {...task, id: '3', title: '연립방정식 적용', due_at: '2026-12-26T13:00:00Z', submitted_at: '2026-12-26T11:20:00Z', graded: true, kind: 'choice',
     instructions: '', problems: [1, 2], items: [{no: 1, type: 'choice', points: 1}, {no: 2, type: 'choice', points: 1}], answers: {1: '3', 2: '5'}, revision: 3},
 ];
+
+/** 검수용 가짜 결과. */
+export function sampleResults(area: Area): ResultTask[] {
+  const child = area === 'parent' ? '테스트학생1' : null;
+  return [
+    {id: '3', title: '연립방정식 적용', subject: 'math', submitted_at: '2026-12-26T11:20:00Z', graded_at: '2026-12-26T11:20:00Z', child,
+      count: 2, correct: 1, earned: 1, total: 2, commented: true, problems: [1, 2], wrong: [2],
+      items: [{no: 1, type: 'choice', points: 1}, {no: 2, type: 'choice', points: 1}], answers: {1: '3', 2: '5'}, feedback: '식은 잘 세웠어요.\n2번은 부호를 다시 확인해 보세요.'},
+    {id: '4', title: '도형의 닮음 풀이', subject: 'math', submitted_at: '2026-12-24T10:00:00Z', graded_at: '2026-12-25T02:00:00Z', child,
+      count: 3, correct: 3, earned: null, total: null, commented: false, problems: [1, 2, 3], wrong: [], items: [], answers: {}, feedback: ''},
+  ];
+}

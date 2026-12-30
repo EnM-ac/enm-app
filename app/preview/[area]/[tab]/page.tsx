@@ -1,9 +1,10 @@
 import {notFound} from 'next/navigation';
 import {HomeworkList} from '@/components/Homework';
 import {NoticeList} from '@/components/Notices';
+import {ResultList} from '@/components/Results';
 import Room from '@/components/Room';
-import {isArea, tabOf} from '@/lib/access';
-import {sampleHomework, sampleNotices} from '@/lib/sample';
+import {isArea, resultsTab, tabOf} from '@/lib/access';
+import {sampleHomework, sampleNotices, sampleResults} from '@/lib/sample';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ export default async function PreviewPage({params}: {params: Promise<{area: stri
   return <Room area={area} tab={tab} base="/preview" switchable sample
     family={area === 'parent' ? '/preview/family' : undefined}>
     {id === 'notices' ? <NoticeList items={sampleNotices(area)} base={`/preview/${area}/notices`}/>
-      : id === 'homework' ? <HomeworkList items={sampleHomework} base={`/preview/${area}/homework`}/> : undefined}
+      : id === 'homework' ? <HomeworkList items={sampleHomework} base={`/preview/${area}/homework`}/>
+      : id === resultsTab(area).id ? <ResultList items={sampleResults(area)} base={`/preview/${area}/results`}/> : undefined}
   </Room>;
 }

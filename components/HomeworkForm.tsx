@@ -54,6 +54,7 @@ export default function HomeworkForm({item, config}: {item: HomeworkTask; config
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !config) return;
+    if (typed && !window.confirm(`${blank ? `비어 있는 문제 ${blank}개는 오답으로 채점돼요. ` : ''}제출하면 바로 채점되고 다시 낼 수 없어요. 제출할까요?`)) return;
     setBusy('제출 중…');
     setError('');
     let path: string | undefined;
@@ -98,7 +99,7 @@ export default function HomeworkForm({item, config}: {item: HomeworkTask; config
       : !item.open ? <p>지금은 제출할 수 없는 숙제예요. 선생님께 물어봐 주세요.</p>
       : <>
         {typed && ready && blank > 0 && <p role="status">비어 있는 문제가 {blank}개 있어요.</p>}
-        {item.submitted_at && <p>채점 전까지 다시 낼 수 있어요.</p>}
+        {typed ? <p>제출하면 바로 채점되고 다시 낼 수 없어요.</p> : item.submitted_at && <p>채점 전까지 다시 낼 수 있어요.</p>}
         <button className="button" disabled={Boolean(busy) || !ready || !config}>{busy || (item.submitted_at ? '다시 제출하기' : '제출하기')}</button>
       </>}
   </form>;
