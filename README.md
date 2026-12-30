@@ -98,3 +98,13 @@ npm run build
 - 키: `node scripts/push-keys.mjs`가 Vercel에 넣을 세 값과 DB에 등록할 SQL을 보여 준다. 저장소와 채팅에 붙여 넣지 않는다. 세 값이 없으면 화면은 ‘준비 중’으로 보이고 발송은 503이다. 키를 바꾸면 학부모가 알림을 다시 켜야 한다.
 - DB 변경은 `supabase/migrations/20261229130000_k6_push.sql`이고 **K8 뒤에** 적용한다. `supabase/tests/k6_push.sql`과 `k6_wake.sql`은 빈 시험 DB에서만 실행한다.
 - `/preview/setup`은 검수용 견본이다. 운영 배포에서는 404다.
+
+## 학년별 화면 (K11)
+
+- 학년은 `family_grades()`가 준다. 학생은 본인, 학부모는 연결되고 동의한 재원생 자녀의 id와 학년만 받는다. 함수가 없거나 실패하면 화면은 그대로 열리고 중학생 숙제 목록과 중·고등 리포트를 쓴다.
+- 학년 글자는 `lib/stage.ts`의 `stageOf`가 네 종류로 바꾼다: 초1~3과 숫자 없는 초등은 저학년, 초4~6은 고학년, 중은 중학생, 고와 예비 고1은 고등. 읽을 수 없으면 중학생이다. 학년은 화면 모양만 고르고 권한과 관계없다.
+- 숙제 목록만 네 가지다(`components/HomeworkLists.tsx`). 일정, 제출, 결과, 공지는 모든 학년이 같다. 남은 개수는 낼 수 있는 미제출 전체, 진행 막대는 이번 주(월~일, 서울)가 기한인 숙제다.
+- 초등의 답 입력 숙제는 한 화면에 한 문제씩 푼다(`components/Solve.tsx`). 채점됐거나 닫힌 숙제와 사진 숙제는 원래 화면이다. 제출 호출은 `components/useSubmit.ts` 하나를 함께 쓴다. 쓰던 답은 저장하지 않으므로 도중에 닫으면 처음부터 다시 쓴다.
+- 초등 자녀의 가장 최근 리포트는 문장, 큰 숫자, 막대로 보인다. 지난 리포트는 모든 학년이 같다.
+- 견본은 `/preview/student/homework?grade=초3`, `/preview/parent/reports?grade=초3`처럼 학년 글자로 바꾼다. `due`(soon, late, both), `left=0`(모두 낸 화면)과 함께 쓸 수 있다. 운영 배포에서는 404다.
+- DB 변경은 `supabase/migrations/20261230100000_k11_grades.sql`이고 **K8 뒤에** 적용한다. `supabase/tests/k11_grades.sql`은 빈 시험 DB에서만 실행한다.

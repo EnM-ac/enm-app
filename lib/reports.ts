@@ -58,3 +58,18 @@ export function summaryOf(report: Report) {
     }),
   };
 }
+
+/** 초등 리포트의 한 문장. 주간 리포트는 다음 주에도 보이므로 "이번 주"라고 쓰지 않는다. */
+export function sentenceOf(sum: ReturnType<typeof summaryOf>) {
+  if (!sum) return '숙제가 없었어요';
+  return sum.missing ? `숙제 ${sum.assigned}개 중 ${sum.submitted}개를 냈어요` : '숙제를 모두 냈어요';
+}
+
+/** 초등 리포트의 막대: 최근 주간 리포트 4개의 맞은 문제 비율을 오래된 순서로. 문제가 없던 주는 건너뛰고, 견줄 주가 없으면 비운다. */
+export function weekBars(reports: Report[]) {
+  const bars = reports.flatMap(report => {
+    const sum = report.period === 'week' ? summaryOf(report) : null;
+    return sum?.questions ? [{id: report.id, start: report.period_start, rate: Math.round(sum.correct / sum.questions * 100)}] : [];
+  }).slice(0, 4).reverse();
+  return bars.length > 1 ? bars : [];
+}

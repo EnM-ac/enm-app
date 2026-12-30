@@ -1,24 +1,28 @@
 import {notFound} from 'next/navigation';
-import {HomeworkDetail} from '@/components/Homework';
+import {HomeworkDetail, SolveCard} from '@/components/Homework';
 import HomeworkForm from '@/components/HomeworkForm';
 import Room from '@/components/Room';
-import {isArea, tabOf} from '@/lib/access';
-import {sampleDue, sampleHomework} from '@/lib/sample';
+import Solve from '@/components/Solve';
+import {isArea, tabOf, withQuery} from '@/lib/access';
+import {sampleView} from '@/lib/sample';
+import {solves} from '@/lib/stage';
 
 export const dynamic = 'force-dynamic';
 
 export default async function PreviewHomework({params, searchParams}: {
-  params: Promise<{area: string; id: string}>; searchParams: Promise<{due?: string | string[]; view?: string | string[]}>;
+  params: Promise<{area: string; id: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const {area, id} = await params;
   const tab = tabOf(area, 'homework');
   if (process.env.VERCEL_ENV === 'production' || !isArea(area) || !tab) notFound();
-  const {due: chosen, view} = await searchParams;
-  const now = Date.now(), due = sampleDue(chosen);
-  const item = sampleHomework(now, due).find(h => h.id === id);
+  const search = await searchParams, {query, stage, homework} = sampleView(search);
+  const now = Date.now(), back = [query, search.view === 'schedule' && 'view=schedule'].filter(Boolean).join('&');
+  const item = homework(now).find(h => h.id === id);
   if (!item) notFound();
+  if (solves(stage, item)) return <Room area={area} tab={tab} base="/preview" switchable sample focus>
+    <Solve item={item} config={null} stage={stage} close={withQuery(`/preview/${area}/homework`, back)}><SolveCard item={item} now={now}/></Solve>
+  </Room>;
   return <Room area={area} tab={tab} base="/preview" switchable sample>
-    <HomeworkDetail item={item} base={`/preview/${area}/homework`} now={now} 
-      query={[due !== 'calm' && `due=${due}`, view === 'schedule' && 'view=schedule'].filter(Boolean).join('&')}><HomeworkForm item={item} config={null}/></HomeworkDetail>
+    <HomeworkDetail item={item} base={`/preview/${area}/homework`} now={now} query={back}><HomeworkForm item={item} config={null}/></HomeworkDetail>
   </Room>;
 }
