@@ -36,8 +36,12 @@ export function resultsTab(area: Area): Tab {
   return tabOf(area, area === 'student' ? 'results' : 'status')!;
 }
 
+const staffRoles: readonly Role[] = ['owner', 'english_lead', 'teacher', 'ops'];
+export const isStaff = (role: Role) => staffRoles.includes(role);
+
+/** 선생님은 검증하려고 학부모 화면도 연다. 보이는 학생은 DB의 보호자 연결이 정하므로 연결이 없으면 비어 있다. */
 export function canOpen(area: Area, role: Role): boolean {
-  return role === area;
+  return role === area || (area === 'parent' && isStaff(role));
 }
 
 /** 로그인 뒤 처음 열 화면. 열 수 있는 화면이 없으면 null. */

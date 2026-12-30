@@ -48,7 +48,7 @@ export default async function RoomPage({params, searchParams}: {
   const setup = config && id === menu[area][0].id
     && <AppSetup parent={area === 'parent'} pushKey={pushKey()} config={config}/>;
   return <Room area={area} tab={tab} logo={await loadLogo()}
-    family={session.role === 'parent' ? '/family' : undefined} setup={setup}
+    family={area === 'parent' ? '/family' : undefined} setup={setup}
     title={homework?.length && view !== 'schedule' ? <HomeworkHead items={homework} now={now} stage={stage}/> : undefined}>
     {notices === null ? <p role="alert" className="error">공지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : homework === null ? <p role="alert" className="error">숙제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>

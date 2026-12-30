@@ -15,16 +15,19 @@ test('학생과 학부모는 자기 화면만 연다', () => {
   assert.equal(canOpen('student', 'parent'), false);
 });
 
-test('관리자와 강사, 연결 전 계정은 학생·학부모 화면을 열지 못한다', () => {
-  for (const area of ['student', 'parent'] as const) {
-    for (const role of ['owner', 'teacher', 'unlinked', 'ops', 'english_lead'] as const) assert.equal(canOpen(area, role), false);
+test('선생님은 학부모 화면만 함께 열고, 연결 전 계정은 아무것도 열지 못한다', () => {
+  for (const role of ['owner', 'teacher', 'ops', 'english_lead'] as const) {
+    assert.equal(canOpen('parent', role), true);
+    assert.equal(canOpen('student', role), false);
+    assert.equal(homeFor(role), '/parent/status');
   }
+  for (const area of ['student', 'parent'] as const) assert.equal(canOpen(area, 'unlinked'), false);
+  assert.equal(homeFor('unlinked'), null);
 });
 
 test('로그인 뒤 첫 화면은 열 수 있는 화면이다', () => {
   assert.equal(homeFor('student'), '/student/homework');
   assert.equal(homeFor('parent'), '/parent/status');
-  for (const role of ['owner', 'teacher', 'unlinked', 'ops', 'english_lead'] as const) assert.equal(homeFor(role), null);
 });
 
 test('모르는 역할과 없는 메뉴는 거절한다', () => {
