@@ -8,7 +8,7 @@ export default function Consent({operator}: {operator: Operator}) {
     <dl>
       <dt>이용 목적</dt><dd>{purpose}</dd>
       <dt>수집 항목</dt><dd>{childItems.join(' / ')}</dd>
-      <dt>보유 기간</dt><dd>{operator.retention}</dd>
+      <dt>보유 기간</dt><dd>{operator.retention}. 다만 수납 기록은 법령에 따라 세금 신고기한이 지난 날부터 5년 동안 보관해요.</dd>
       <dt>거부할 권리</dt><dd>{refusal}</dd>
     </dl>
     {consentItems.map(item => <label key={item.id} className="check">
