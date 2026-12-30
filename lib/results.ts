@@ -14,7 +14,7 @@ export type ResultTask = ResultItem & {
 };
 export type Line = {no: number; right: boolean; points?: number; answer?: string};
 
-export function scoreOf({earned, total, correct, count}: ResultItem): string {
+export function scoreOf({earned, total, correct, count}: Pick<ResultItem, 'earned' | 'total' | 'correct' | 'count'>): string {
   return earned === null || total === null ? `${count}문제 중 ${correct}문제 정답` : `${total}점 중 ${earned}점`;
 }
 

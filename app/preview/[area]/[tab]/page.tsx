@@ -3,13 +3,17 @@ import {HomeworkList} from '@/components/Homework';
 import {NoticeList} from '@/components/Notices';
 import {ResultList} from '@/components/Results';
 import Room from '@/components/Room';
-import {isArea, resultsTab, tabOf} from '@/lib/access';
-import {sampleHomework, sampleNotices, sampleResults} from '@/lib/sample';
+import {StatusBoard} from '@/components/Status';
+import {isArea, tabOf} from '@/lib/access';
+import {sampleHomework, sampleNotices, sampleResults, sampleStatus} from '@/lib/sample';
+import {pickChild} from '@/lib/status';
 
 export const dynamic = 'force-dynamic';
 
 /** PR 검수용 메뉴 틀. 백엔드를 부르지 않으며 운영 배포에서는 404다. */
-export default async function PreviewPage({params}: {params: Promise<{area: string; tab: string}>}) {
+export default async function PreviewPage({params, searchParams}: {
+  params: Promise<{area: string; tab: string}>; searchParams: Promise<{child?: string | string[]}>;
+}) {
   const {area, tab: id} = await params;
   const tab = tabOf(area, id);
   if (process.env.VERCEL_ENV === 'production' || !isArea(area) || !tab) notFound();
@@ -17,6 +21,8 @@ export default async function PreviewPage({params}: {params: Promise<{area: stri
     family={area === 'parent' ? '/preview/family' : undefined}>
     {id === 'notices' ? <NoticeList items={sampleNotices(area)} base={`/preview/${area}/notices`}/>
       : id === 'homework' ? <HomeworkList items={sampleHomework} base={`/preview/${area}/homework`}/>
-      : id === resultsTab(area).id ? <ResultList items={sampleResults(area)} base={`/preview/${area}/results`}/> : undefined}
+      : id === 'results' ? <ResultList items={sampleResults(area)} base={`/preview/${area}/results`}/>
+      : id === 'status' ? <StatusBoard items={sampleStatus} current={pickChild(sampleStatus, (await searchParams).child)!}
+        base={`/preview/${area}/status`} results={`/preview/${area}/results`}/> : undefined}
   </Room>;
 }
