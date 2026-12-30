@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {consentItemIds, consentVersion} from '../lib/consent';
+import {consentForm, consentItemIds, consentVersion} from '../lib/consent';
+import {operator} from '../lib/policy';
 import {explain, inviteUrl, outsideKakao, parseInvite, showCode, startUrl, studentLoginCode} from '../lib/family';
 
 const invite = {student: 'S01', class: '중2 A&B반', invite: 'a'.repeat(64)};
@@ -56,4 +57,26 @@ test('화면과 서버의 동의 버전·필수 항목이 같다', () => {
   assert.equal(sql.match(/function private\.consent_version\(\)[\s\S]*?select '([^']+)'/)?.[1], consentVersion);
   const items = sql.match(/function private\.consent_items\(\)[\s\S]*?select array\[([^\]]+)\]/)?.[1];
   assert.deepEqual(items?.split(',').map(item => item.trim().replaceAll("'", '')), [...consentItemIds]);
+});
+
+test('동의에는 알려야 할 네 가지가 있고 미리 체크하지 않는다', () => {
+  const view = readFileSync('components/Consent.tsx', 'utf8');
+  for (const title of ['이용 목적', '수집 항목', '보유 기간', '거부할 권리']) assert.match(view, new RegExp(`<dt>${title}</dt>`));
+  // 처리방침 4번과 같은 기간이어야 한다.
+  for (const file of [view, readFileSync('components/Policy.tsx', 'utf8')]) assert.match(file, /신고기한이 지난 날부터 5년 동안 보관/);
+  // 보유 기간에 적은 수납 기록은 수집 항목과 이용 목적에도 있어야 한다.
+  assert.match(readFileSync('lib/policy.ts', 'utf8'), /childItems = .*수납 기록/);
+  assert.match(readFileSync('lib/policy.ts', 'utf8'), /purpose = .*수강료 수납 관리/);
+  assert.doesNotMatch(view, /checked|defaultChecked/i);
+});
+
+test('처리방침에 꼭 적어야 할 항목이 있다', () => {
+  const view = readFileSync('components/Policy.tsx', 'utf8');
+  for (const item of ['처리 목적', '처리하는 항목', '보유 기간과 파기', '법령에 따라 더 보관하는 정보', '국세기본법 제85조의3', '파기 절차', '수강 중에 앱 동의를 철회하면', '파기 방법', '제3자 제공', '처리 위탁', '학생과 보호자의 권리',
+    '법정대리인', '쿠키', '안전성 확보 조치', '개인정보 보호 담당', '도움받을 수 있는 기관', '시행일']) assert.match(view, new RegExp(item));
+});
+
+test('운영 정보가 비어 있으면 가입이 열리지 않는다', () => {
+  assert.equal(consentForm === null, operator === null);
+  if (operator) for (const value of Object.values(operator)) assert.ok(value.trim());
 });
