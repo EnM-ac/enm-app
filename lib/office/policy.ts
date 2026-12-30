@@ -6,6 +6,7 @@ const actions:Record<string,string[]> = {
     'cs.ticket.save','cs.note.add','followup.save','settings.publish','staff.save'],
   office_homework:['assign'],
   office_grading:['compare','grade'],
+  office_reports:['note'],
   office_students:['register','invite','unlink','reissue'],
 };
 export function rpcFor(action:string) {

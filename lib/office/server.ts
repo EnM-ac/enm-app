@@ -31,7 +31,7 @@ export async function loadOffice(params:Record<string,string>={}):Promise<Office
   const [assignments,guardians,reports,notices]=await Promise.all([
     call('office_homework','list'),
     isAdmin(core.currentStaff)?call('office_students','guardians'):[],
-    [],
+    call('office_reports','list'),
     [],
   ]);
   return {...core,assignments,guardians,reports,notices};
