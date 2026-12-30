@@ -10,7 +10,7 @@ export const metadata: Metadata = {title: '개인정보 처리방침 | EnM'};
 export default function PrivacyPage() {
   const hidden = !operator && process.env.VERCEL_ENV === 'production';
   return <div className="room">
-    <header><strong>개인정보 처리방침</strong><Link className="plain back" href="/">돌아가기</Link></header>
+    <header><h1>개인정보 처리방침</h1><Link className="plain back" href="/">돌아가기</Link></header>
     {!operator && !hidden && <p className="sample">초안이에요. 운영자와 문의처, 보유 기간이 정해지면 게시해요.</p>}
     <main>{hidden ? <p className="empty">처리방침을 준비하고 있어요.</p>
       : <><Policy operator={operator}/><p>버전 {consentVersion}</p></>}</main>
