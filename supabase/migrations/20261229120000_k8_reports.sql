@@ -52,7 +52,9 @@ begin
       group by e.subject
     ) x
   ) s
+  -- family_reports와 같은 조건. 동의가 없거나 철회된 학생은 학부모에게 보일 수 없으므로 만들지도 않는다.
   where t.status='active' and exists(select 1 from public.enrollments e where e.student_id=t.id and e.status='active')
+    and private.family_consented(t.id)
   -- 다시 실행해도 이미 있는 리포트와 선생님 의견(S5)은 건드리지 않는다.
   on conflict (student_id,period,period_start) do nothing;
   get diagnostics made = row_count;
