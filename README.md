@@ -50,3 +50,12 @@ npm run build
 - `/student/notices`, `/parent/notices`: 받은 공지 목록. 누르면 본문이 열린다. 읽기만 한다.
 - 받는 사람은 운영실(S6)이 게시할 때 정한 수강생이다. 그 행이 없는 공지는 아무에게도 보이지 않는다.
 - DB 변경은 `supabase/migrations/20261228120000_k9_notices.sql`(함수 하나)이고 K2 뒤에 적용한다. `supabase/tests/k9_notices.sql`은 빈 시험 DB에서만 실행한다.
+
+## 숙제 (K4)
+
+- `/student/homework`: 숙제 목록과 상태(미제출, 제출됨, 채점 완료). 기한이 지나도 채점 전이면 낼 수 있다.
+- 사진형은 1장을 받는다. 올리기 전에 긴 변을 1600px 이하 JPEG로 줄이며, 원본의 위치 정보와 파일 이름은 남지 않는다. 다시 내면 같은 기기에서 올린 예전 사진은 지운다.
+- 답 입력형은 객관식(1~9)과 단답형을 받는다. 정답과 채점 결과는 이 화면에 보내지 않는다.
+- 학생 코드 기기는 익명 로그인이라 기존 `study` 함수와 저장소 규칙을 쓸 수 없다. 그래서 `family_homework` 함수와 `study-work` 저장소 규칙 3개를 따로 둔다.
+- K5의 자동 채점과 K6의 알림은 `family_homework`의 제출 저장 지점 뒤에 잇는다.
+- DB 변경은 `supabase/migrations/20261228130000_k4_homework.sql`이고 S2와 K2 뒤에 적용한다. `supabase/tests/k4_homework.sql`은 빈 시험 DB에서만 실행한다.
