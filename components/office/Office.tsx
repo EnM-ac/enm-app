@@ -7,6 +7,7 @@ import {allowedSubjects,isAdmin,subjects,type OfficeData,type OfficeProps,type S
 import {adminMenus,canVisit} from '@/lib/office/policy';
 import {editSample,sample,type Persona} from '@/lib/office/sample';
 import {today,time} from '@/lib/office/ops/actions';
+import Logo from '@/components/Logo';
 import Operations from './Operations';
 import Team from './Team';
 import {features} from './Features';
@@ -146,7 +147,7 @@ export default function Office({initial,preview=false,initialTab,initialSubject}
   }
   return <div className="office" data-area="office">
     <header className="office-head">
-      <div className="brand"><span>EnM</span> 선생님</div>
+      <div className="brand"><Logo size={32} label="EnM"/> 선생님</div>
       <div className="row">
         {preview?<label className="persona"><select aria-label="미리보기 역할" disabled={busy} value={admin?'owner':subject}
           onChange={e=>choosePersona(e.target.value as Persona)}>

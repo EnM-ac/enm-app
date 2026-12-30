@@ -108,3 +108,13 @@ npm run build
 - 초등 자녀의 가장 최근 리포트는 문장, 큰 숫자, 막대로 보인다. 지난 리포트는 모든 학년이 같다.
 - 견본은 `/preview/student/homework?grade=초3`, `/preview/parent/reports?grade=초3`처럼 학년 글자로 바꾼다. `due`(soon, late, both), `left=0`(모두 낸 화면)과 함께 쓸 수 있다. 운영 배포에서는 404다.
 - DB 변경은 `supabase/migrations/20261230100000_k11_grades.sql`이고 **K8 뒤에** 적용한다. `supabase/tests/k11_grades.sql`은 빈 시험 DB에서만 실행한다.
+
+## 과목별 로고 (K12)
+
+- 로고는 세 가지다: 수학만 들으면 고친 11-2(흰 바탕), 영어만 들으면 고친 11-5(파란 바탕), 두 과목이거나 검정고시거나 모르면 고친 11-3(남색 바탕). 도형과 색은 `lib/logo.ts` 한 곳에 있고 화면은 `components/Logo.tsx`로 그린다.
+- 과목은 `family_subjects()`가 준다. 학생은 본인, 학부모는 연결되고 동의한 재원생 자녀 모두의 과목을 모아 받는다. 끝난 수강은 뺀다. 앱에 검정고시 구분은 없다. 함수가 없거나 실패하면 11-3이다.
+- 로그인 화면, 안내 화면, 운영실, 알림은 11-3이다.
+- 홈 화면 아이콘은 설치할 때 정해진다. 그래서 설치 안내는 과목을 아는 로그인 뒤 첫 메뉴에만 있다. 설치한 뒤 과목이 바뀌면 앱을 지우고 다시 추가해야 확실하다.
+- 설치용 PNG 12개는 `npx tsx scripts/icons.mts`로 다시 만든다. maskable은 휴대폰이 가장자리를 잘라도 글자가 남게 작게 그린다.
+- DB 변경은 `supabase/migrations/20261230200000_k12_subjects.sql`(함수 하나)이고 **K11 뒤에** 적용한다. `supabase/tests/k12_subjects.sql`은 빈 시험 DB에서만 실행한다.
+- 견본은 `/preview/student/homework?subject=math`, `english`로 바꾼다.
