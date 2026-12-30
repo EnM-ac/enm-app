@@ -33,3 +33,28 @@ export function urgentFirst<T extends DueItem>(items: T[], now: number) {
   const pick = (due: Due) => items.filter(item => dueOf(item, now) === due).sort(byDue);
   return [...pick('late').reverse(), ...pick('soon')];
 }
+
+const isDone = (item: DueItem) => Boolean(item.submitted_at) || item.graded;
+
+/** 학년별 목록이 함께 쓰는 묶음. left는 기한과 상관없이 낼 수 있는 미제출, closed는 낼 수 없게 닫힌 미제출이다.
+    week는 이번 주(서울, 월~일)가 기한인 숙제의 수이고 닫힌 미제출은 세지 않는다. */
+export function sortHomework<T extends DueItem>(items: T[], now: number) {
+  const days = weekOf(now), counted = items.filter(item => (isDone(item) || item.open !== false) && days.includes(seoulDay(Date.parse(item.due_at))));
+  return {
+    left: items.filter(item => !isDone(item) && item.open !== false).sort(byDue),
+    closed: items.filter(item => !isDone(item) && item.open === false).sort(byDue),
+    finished: items.filter(isDone).sort((a, b) => Date.parse(b.submitted_at ?? b.due_at) - Date.parse(a.submitted_at ?? a.due_at)),
+    week: {done: counted.filter(isDone).length, total: counted.length},
+  };
+}
+
+/** 중학생 화면의 큰 카드: 가장 급한 임박, 없으면 가장 최근에 지난 것, 그것도 없으면 기한이 가장 가까운 것. left는 기한 순서다. */
+export const mainOf = <T extends DueItem>(left: T[], now: number): T | undefined =>
+  left.find(item => dueOf(item, now) === 'soon') ?? left.findLast(item => dueOf(item, now) === 'late') ?? left[0];
+
+/** 고등학생 화면의 묶음: 기한 지난 숙제, 오늘(서울)까지, 다가오는 숙제. */
+export function agendaOf<T extends DueItem>(left: T[], now: number) {
+  const late = left.filter(item => dueOf(item, now) === 'late'), rest = left.filter(item => dueOf(item, now) !== 'late');
+  const isToday = (item: T) => seoulDay(Date.parse(item.due_at)) === seoulDay(now);
+  return {late, today: rest.filter(isToday), ahead: rest.filter(item => !isToday(item))};
+}

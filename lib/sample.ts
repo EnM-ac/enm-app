@@ -5,6 +5,7 @@ import type {ResultTask} from './results';
 import type {ChildStatus} from './status';
 import type {Area} from './access';
 import {weekOf} from './schedule';
+import {stageOf, type Stage} from './stage';
 
 /** 검수용 가짜 공지. 운영 배포의 /preview는 404다. */
 export function sampleNotices(area: Area): NoticeItem[] {
@@ -36,6 +37,7 @@ function sampleTimes(now: number) {
     tardy: {due_at: at(today - 2, 22), submitted_at: at(today - 1, 10)},
     graded: {due_at: at(today - 3, 22), submitted_at: at(today - 3, 20)},
     older: {due_at: at(today - 5, 22), submitted_at: at(today - 5, 19)},
+    past: [4, 5, 6].map(days => ({due_at: at(monday - days, 22), submitted_at: at(monday - days, 18)})),
     closed: at(today - 6, 22), checked: at(today - 4, 11),
   };
 }
@@ -62,7 +64,30 @@ export function sampleHomework(now: number, due: SampleDue): HomeworkTask[] {
     {...task, id: '9', title: '어법 20제', subject: 'english', ...t.handed},
     {...task, id: '3', title: '연립방정식 적용', ...t.graded, graded: true, kind: 'choice',
       instructions: '', problems: [1, 2], items: [{no: 1, type: 'choice', points: 1}, {no: 2, type: 'choice', points: 1}], answers: {1: '3', 2: '5'}, revision: 3},
+    ...['확률 기본', '단어 20개', '도형의 넓이'].map((title, i) => ({...task, id: String(11 + i), title, ...t.past[i]})),
   ];
+}
+
+const titles: Partial<Record<Stage, Record<string, string>>> = {
+  lower: {1: '덧셈 놀이', 2: '알파벳 쓰기', 3: '모양 찾기', 5: '단어 따라 쓰기', 6: '시계 보기', 7: '뺄셈 놀이', 8: '파닉스 읽기', 9: '색깔 단어', 10: '구구단 2단'},
+  upper: {1: '분수의 덧셈', 2: '현재진행형 연습', 3: '약수와 배수', 5: '단어 20개', 6: '소수의 곱셈', 7: '평균 구하기', 8: '짧은 글 읽기', 9: '문장 순서 맞추기', 10: '비와 비율'},
+  high: {1: '수열의 합', 2: '모의고사 빈칸 추론', 3: '지수와 로그', 5: '단어 시험 준비', 6: '삼각함수 그래프', 7: '미분 단원 정리', 8: '장문 독해', 9: '어법 20제', 10: '확률과 통계'},
+};
+/** 학년에 어울리는 제목을 단 견본. 초등의 답 입력 숙제는 문제 번호가 1부터 이어지지 않는다. */
+export const sampleStage = (items: HomeworkTask[], stage: Stage): HomeworkTask[] => items.map(item => ({...item, title: titles[stage]?.[item.id] ?? item.title,
+  ...(stage === 'lower' || stage === 'upper') && item.id === '2' && {problems: [4, 5, 7], instructions: '7번은 단어 하나로 답해 주세요.',
+    items: item.items.map((question, i) => ({...question, no: [4, 5, 7][i]}))}}));
+
+type Query = Record<string, string | string[] | undefined>;
+/** 견본 주소: ?due=는 숙제 상태, ?grade=는 학년 글자(예: 초3), ?left=0은 다 낸 화면이다. query는 화면을 옮겨도 이 값을 이어 준다. */
+export function sampleView({due: chosen, grade, left}: Query) {
+  const due = sampleDue(chosen), query = new URLSearchParams();
+  if (due !== 'calm') query.set('due', due);
+  if (typeof grade === 'string') query.set('grade', grade);
+  if (left === '0') query.set('left', '0');
+  const stage = stageOf(grade);
+  return {due, stage, query: query.toString(),
+    homework: (now: number) => sampleStage(sampleHomework(now, due), stage).filter(item => left !== '0' || item.submitted_at)};
 }
 
 /** 검수용 가짜 결과. */

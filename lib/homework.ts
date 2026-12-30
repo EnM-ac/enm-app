@@ -12,7 +12,8 @@ export const subjects = {english: '영어', math: '수학'};
 const zone = {timeZone: 'Asia/Seoul'};
 const day = new Intl.DateTimeFormat('ko-KR', {month: 'long', day: 'numeric', weekday: 'short', ...zone});
 const clock = new Intl.DateTimeFormat('ko-KR', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...zone});
-export const when = (value: string) => `${day.format(new Date(value))} ${clock.format(new Date(value))}`;
+export const onDay = (value: string) => day.format(new Date(value));
+export const when = (value: string) => `${onDay(value)} ${clock.format(new Date(value))}`;
 
 /** 채점이 끝나면 결과가 우선이고, 늦은 제출도 제출됨으로 본다. */
 export function stateOf(item: Pick<HomeworkItem, 'graded' | 'submitted_at' | 'due_at'>, now = Date.now()): {label: string; tone: 'todo' | 'late' | 'done'} {

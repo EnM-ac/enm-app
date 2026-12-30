@@ -52,9 +52,24 @@ export function summaryOf(report: Report) {
   return {
     assigned, submitted, missing: assigned - submitted, late: sum('late'), waiting: submitted - sum('graded'),
     questions: sum('questions'), correct: sum('correct'), rate: Math.round(submitted / assigned * 100),
-    subjects: all.map(({subject, earned, total, questions, correct}) => {
+    subjects: all.map(({subject, assigned: n, submitted: handed, earned, total, questions, correct}) => {
       const points = earned !== null && !!total;
-      return {subject, points, score: points ? `${earned}/${total}점` : questions ? `${correct}/${questions}문제` : '채점된 숙제 없음'};
+      return {subject, assigned: n, submitted: handed, points, score: points ? `${earned}/${total}점` : questions ? `${correct}/${questions}문제` : '채점된 숙제 없음'};
     }),
   };
+}
+
+/** 초등 리포트의 한 문장. 주간 리포트는 다음 주에도 보이므로 "이번 주"라고 쓰지 않는다. */
+export function sentenceOf(sum: ReturnType<typeof summaryOf>) {
+  if (!sum) return '숙제가 없었어요';
+  return sum.missing ? `숙제 ${sum.assigned}개 중 ${sum.submitted}개를 냈어요` : '숙제를 모두 냈어요';
+}
+
+/** 초등 리포트의 막대: 최근 주간 리포트 4개의 맞은 문제 비율을 오래된 순서로. 문제가 없던 주는 건너뛰고, 견줄 주가 없으면 비운다. */
+export function weekBars(reports: Report[]) {
+  const bars = reports.flatMap(report => {
+    const sum = report.period === 'week' ? summaryOf(report) : null;
+    return sum?.questions ? [{id: report.id, start: report.period_start, rate: Math.round(sum.correct / sum.questions * 100)}] : [];
+  }).slice(0, 4).reverse();
+  return bars.length > 1 ? bars : [];
 }
