@@ -19,6 +19,9 @@ declare
   actor public.staff := private.office_actor();
   sid uuid;
   eid uuid;
+  old_teacher uuid;
+  new_teacher uuid;
+  moved integer;
   profile private.student_profiles;
   guardian private.guardian_links;
   student_code text := upper(btrim(payload->>'code'));
@@ -59,6 +62,11 @@ begin
       raise exception '학생 정보와 과목, 담당 강사를 확인해 주세요.';
     end if;
     if sid is null and eid is not null then raise exception '학생과 수강 정보를 확인해 주세요.'; end if;
+    if eid is not null then
+      -- 예약·출결과 같은 잠금을 행보다 먼저 잡아, 담당을 바꾸는 사이에 옛 담당으로 새 수업이 잡히지 않게 한다.
+      perform pg_advisory_xact_lock(714032601);
+      select e.teacher_id into old_teacher from public.enrollments e where e.id=eid;
+    end if;
     -- 기존 입력 검증·변경 이력·수정 충돌 처리를 유지한다. 클라이언트가 보낸 임의 필드는 전달하지 않는다.
     result := private.mutate('student.save', jsonb_strip_nulls(jsonb_build_object(
       'id',sid, 'revision',payload->'revision', 'name',btrim(payload->>'name'),
@@ -83,6 +91,21 @@ begin
       'teacher_id',payload->>'teacher_id', 'status',payload->>'status')));
     eid := (result #>> '{data,id}')::uuid;
     if eid is null then raise exception '수강 등록 결과를 확인할 수 없어요.'; end if;
+    new_teacher := (result #>> '{data,teacher_id}')::uuid;
+    if old_teacher<>new_teacher then
+      -- 예정 수업을 새 담당에게 옮긴다. 완료·결석·취소 기록은 실제 담당으로 둔다.
+      -- 먼저 모두 검사하고 한 번에 옮긴다. 하나라도 겹치거나 이동 시간이 부족하면 전체 저장을 취소한다.
+      perform private.check_booking(new_teacher,s.student_id,s.starts_at,s.ends_at,s.id)
+        from public.sessions s where s.enrollment_id=eid and s.status='scheduled' and s.teacher_id<>new_teacher;
+      update public.sessions s set teacher_id=new_teacher,revision=s.revision+1
+        where s.enrollment_id=eid and s.status='scheduled' and s.teacher_id<>new_teacher;
+      get diagnostics moved = row_count;
+      if moved>0 then
+        insert into public.audit_log(action,entity_id,created_by,details)
+          values('office.sessions_reassign',eid,actor.id,jsonb_build_object(
+            'from',old_teacher,'to',new_teacher,'sessions',moved));
+      end if;
+    end if;
     if not exists(select 1 from public.enrollments where student_id=sid and status='active') then
       delete from private.office_parent_invites where student_id=sid;
     end if;
