@@ -2,9 +2,6 @@
 :root{color-scheme:light;--bg:#f2f4f7;--card:#ffffff;--line:#e3e7ec;--text:#191f28;--soft:#5f6b7a;--tone:#1a5ce6;--on-tone:#ffffff;
   --ok:#0a7a4b;--ok-bg:#d9f2e4;--bad:#c8321f;--bad-bg:#fdeeeb;--edge:#7a8696;--fill:#eceff3;--ink:#1c1b19;--soon:#fdb200;--late:#ff6f5c;
   --swap:#e3e7ec;--swap-text:#4f5a68;--swap-on:#ffffff}
-/* 운영 화면(components/office)은 원래 색과 글꼴을 그대로 쓴다. */
-:root:has(.office){color-scheme:dark;--bg:#0b1020;--card:#131b2f;--line:#2a3851;--text:#f1f4fc;--soft:#a5b3ca;--tone:#b8abff;--on-tone:#0f1527;--bad:#ffb4b4;--edge:#5a6a87}
-:root:has(.office) body{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 /* 학년별 바탕색. 숙제 목록과 초등 문제 풀이에만 쓴다. 아래의 먹색 규칙이 이기도록 앞에 둔다. */
 :root:has([data-stage=lower]){--bg:#f3f7ec;--swap:#e0e6d8}
 :root:has([data-stage=middle]){--bg:#fbf6ee;--line:#e6ddcf;--swap:#ebe2d3}
