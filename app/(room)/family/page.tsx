@@ -4,6 +4,7 @@ import AppSetup from '@/components/AppSetup';
 import Children from '@/components/Children';
 import Notice from '@/components/Notice';
 import {config} from '@/lib/config';
+import {canOpen} from '@/lib/access';
 import type {Child} from '@/lib/family';
 import {pushKey} from '@/lib/push-config';
 import {getSession} from '@/lib/session';
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function FamilyPage() {
   const session = await getSession();
-  if (!config || session.state !== 'ready' || session.role !== 'parent') redirect('/');
+  if (!config || session.state !== 'ready' || !canOpen('parent', session.role)) redirect('/');
   const {data, error} = await (await createClient(config)).rpc('family', {action: 'children', payload: {}});
   if (error) {
     console.error('자녀 목록 확인 실패', error.code);
