@@ -1,12 +1,14 @@
 import {notFound, redirect} from 'next/navigation';
 import {HomeworkList} from '@/components/Homework';
 import {NoticeList} from '@/components/Notices';
+import {ReportBoard} from '@/components/Reports';
 import {ResultList} from '@/components/Results';
 import Room from '@/components/Room';
 import {StatusBoard} from '@/components/Status';
 import {canOpen, isArea, tabOf} from '@/lib/access';
 import {loadHomework} from '@/lib/homework-load';
 import {loadNotices} from '@/lib/notices';
+import {loadReports} from '@/lib/reports-load';
 import {loadResults} from '@/lib/results-load';
 import {getSession} from '@/lib/session';
 import {pickChild} from '@/lib/status';
@@ -27,16 +29,21 @@ export default async function RoomPage({params, searchParams}: {
   const homework = id === 'homework' ? await loadHomework() : undefined;
   const results = id === 'results' ? await loadResults() : undefined;
   const status = id === 'status' ? await loadStatus() : undefined;
-  const child = status ? pickChild(status, (await searchParams).child) : undefined;
+  const reports = id === 'reports' ? await loadReports() : undefined;
+  const {child: chosen} = await searchParams;
+  const child = status ? pickChild(status, chosen) : undefined;
+  const reader = reports ? pickChild(reports, chosen) : undefined;
   return <Room area={area} tab={tab} switchable={session.role === 'owner'}
     family={session.role === 'parent' ? '/family' : undefined}>
     {notices === null ? <p role="alert" className="error">공지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : homework === null ? <p role="alert" className="error">숙제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : results === null ? <p role="alert" className="error">결과를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : status === null ? <p role="alert" className="error">제출 현황을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
+      : reports === null ? <p role="alert" className="error">리포트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
       : notices?.length ? <NoticeList items={notices} base={`/${area}/notices`}/>
       : homework?.length ? <HomeworkList items={homework} base={`/${area}/homework`}/>
       : results?.length ? <ResultList items={results} base={`/${area}/results`}/>
-      : status && child ? <StatusBoard items={status} current={child} base={`/${area}/status`} results={`/${area}/results`}/> : undefined}
+      : status && child ? <StatusBoard items={status} current={child} base={`/${area}/status`} results={`/${area}/results`}/>
+      : reports && reader ? <ReportBoard items={reports} current={reader} base={`/${area}/reports`} results={`/${area}/results`}/> : undefined}
   </Room>;
 }

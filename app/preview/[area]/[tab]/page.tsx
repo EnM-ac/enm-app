@@ -1,11 +1,12 @@
 import {notFound} from 'next/navigation';
 import {HomeworkList} from '@/components/Homework';
 import {NoticeList} from '@/components/Notices';
+import {ReportBoard} from '@/components/Reports';
 import {ResultList} from '@/components/Results';
 import Room from '@/components/Room';
 import {StatusBoard} from '@/components/Status';
 import {isArea, tabOf} from '@/lib/access';
-import {sampleHomework, sampleNotices, sampleResults, sampleStatus} from '@/lib/sample';
+import {sampleHomework, sampleNotices, sampleReports, sampleResults, sampleStatus} from '@/lib/sample';
 import {pickChild} from '@/lib/status';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,8 @@ export default async function PreviewPage({params, searchParams}: {
       : id === 'homework' ? <HomeworkList items={sampleHomework} base={`/preview/${area}/homework`}/>
       : id === 'results' ? <ResultList items={sampleResults(area)} base={`/preview/${area}/results`}/>
       : id === 'status' ? <StatusBoard items={sampleStatus} current={pickChild(sampleStatus, (await searchParams).child)!}
-        base={`/preview/${area}/status`} results={`/preview/${area}/results`}/> : undefined}
+        base={`/preview/${area}/status`} results={`/preview/${area}/results`}/>
+      : id === 'reports' ? <ReportBoard items={sampleReports} current={pickChild(sampleReports, (await searchParams).child)!}
+        base={`/preview/${area}/reports`} results={`/preview/${area}/results`}/> : undefined}
   </Room>;
 }

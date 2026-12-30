@@ -67,6 +67,10 @@ a.plain{display:flex;align-items:center}
 .children{flex-wrap:wrap}
 .children a{flex:1 1 auto;text-align:center;overflow-wrap:anywhere}
 .child-name{margin:0;font-size:19px;overflow-wrap:anywhere}
+.report h3,.report h4{margin:0}
+.report h4{margin-top:8px;font-size:15px}
+.report ul{display:grid;gap:4px;margin:4px 0 0;padding:0;list-style:none;color:var(--text);font-size:15px}
+.report a{display:inline-block;padding:10px 0;color:var(--tone);text-decoration:underline}
 .score{font-size:17px}
 .lines{display:grid;gap:12px;margin:8px 0 0;padding:0;list-style:none}
 .lines li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}

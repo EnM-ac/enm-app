@@ -77,3 +77,13 @@ npm run build
 - 채점된 숙제를 누르면 결과(K5)가 열린다. 사진 숙제는 제출 여부만 보이고 사진은 열 수 없다.
 - 수강이 끝난 과목의 미제출은 보이지 않는다. 자녀마다 기한이 늦은 순으로 100개까지 나온다.
 - DB 변경은 `supabase/migrations/20261229110000_k7_status.sql`이고 **K5 뒤에** 적용한다. `supabase/tests/k7_status.sql`은 빈 시험 DB에서만 실행한다.
+
+## 주간·월간 리포트 (K8)
+
+- `/parent/reports`: 연결되고 동의한 자녀의 발행된 리포트. 과목별 제출률, 맞은 문제, 점수, 선생님 코멘트가 있는 숙제, 한 줄 의견(S5)을 보여 준다.
+- 주간은 일요일(월~일), 월간은 말일에 만들고 의견이 없어도 발행한다. 연결된 보호자의 동의가 있는 재원생만 만들고, 동의를 철회하면 다음 발행부터 만들지 않는다(이미 낸 것은 남는다). 기한이 마지막 날 22시(한국)까지인 숙제를 세고, 그 뒤가 기한이면 다음 리포트에 넣는다.
+- 제출률은 제출 수 ÷ 출제 수다. 늦게 낸 숙제도 제출로 센다. 숫자는 발행 때 저장하며 뒤에 채점을 고쳐도 바뀌지 않는다.
+- 만드는 함수는 `private.publish_reports(day)`이고 앱에서는 부를 수 없다. 마지막 날 22시부터 실행할 수 있고, 다시 실행해도 이미 있는 리포트와 의견을 건드리지 않는다. **예약 실행은 아직 켜지 않았다.**
+- `study_reports.stats`: `{subjects: {math: {assigned, submitted, late, graded, questions, correct, earned, total}}, comments: [{id, title, subject, due_at}]}`. 최상위 `subject`는 S5가 리포트 전체의 과목으로 읽으므로 넣지 않는다.
+- DB 변경은 `supabase/migrations/20261229120000_k8_reports.sql`이고 **S5와 K7 뒤에** 적용한다. `supabase/tests/k8_reports.sql`은 빈 시험 DB에서만 실행한다.
+- 자동 발행은 `supabase/schedule/k8_reports_on.sql`로 켜고 `k8_reports_off.sql`로 끈다. 매일 한국 22:30에 돌며 최근 6일 안에 놓친 날을 채운다. 마이그레이션이 아니므로 허락받은 뒤 직접 실행한다. K8을 되돌릴 때는 먼저 끈다.
