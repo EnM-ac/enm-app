@@ -7,6 +7,7 @@ import {canOpen, isArea, tabOf, withQuery} from '@/lib/access';
 import {config} from '@/lib/config';
 import {loadGrades} from '@/lib/grades-load';
 import {loadTask} from '@/lib/homework-load';
+import {loadLogo} from '@/lib/logo-load';
 import {getSession} from '@/lib/session';
 import {solves, stageOf} from '@/lib/stage';
 
@@ -29,7 +30,7 @@ export default async function HomeworkPage({params, searchParams}: {
   if (items && solves(stage, items[0])) return <Room area={area} tab={tab} switchable={false} focus>
     <Solve key={items[0].revision} item={items[0]} config={config} stage={stage} close={withQuery(base, query)}><SolveCard item={items[0]} now={now}/></Solve>
   </Room>;
-  return <Room area={area} tab={tab} switchable={false}>
+  return <Room area={area} tab={tab} logo={await loadLogo()} switchable={false}>
     {items ? <HomeworkDetail item={items[0]} base={base} now={now} query={query}>
       <HomeworkForm key={items[0].revision} item={items[0]} config={config}/>
     </HomeworkDetail> : <p role="alert" className="error">숙제를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>}

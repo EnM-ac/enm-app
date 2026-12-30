@@ -19,7 +19,9 @@ button{font:inherit;cursor:pointer}
 
 .center{min-height:100svh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .card{width:min(100%,420px);display:grid;gap:16px;padding:28px 24px;background:var(--card);border-radius:22px}
-.card img{border-radius:24%}
+/* 흰 바탕인 수학 로고도 흰 화면에서 테두리가 보이게 한다. */
+.logo{display:block;flex:none;border-radius:24%;box-shadow:0 0 0 1px var(--line)}
+.brand{display:flex;align-items:center;gap:8px}
 .card form{display:grid;gap:14px}
 /* 초대 첫 화면: 큰 문장이 제목이라 카드의 제목은 읽어 주기만 하고 설명은 숨긴다. */
 .welcome{display:grid;gap:10px;text-align:center}
@@ -27,7 +29,7 @@ button{font:inherit;cursor:pointer}
 .welcome .button{margin-top:22px}
 .welcome .outside{margin-top:14px}
 .welcome .outside .button{margin-top:0}
-.card:has(>.welcome)>img{width:88px;height:88px;justify-self:center;margin-top:16px}
+.card:has(>.welcome)>.logo{width:88px;height:88px;justify-self:center;margin-top:16px}
 .card:has(>.welcome)>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .card:has(>.welcome)>p{display:none}
 label{display:grid;gap:6px;font-size:14px;font-weight:600}

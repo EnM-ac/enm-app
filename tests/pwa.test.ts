@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import manifest from '../app/manifest';
+import manifest from '../lib/manifest';
 import {readConfig} from '../lib/config';
 
 test('manifest가 설치 조건을 갖추고 아이콘 크기가 실제 파일과 같다', () => {

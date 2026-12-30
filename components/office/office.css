@@ -49,8 +49,7 @@
 .office .page-title{margin-bottom:20px;min-height:46px}
 .office .sample{margin-bottom:18px}
 .office-head{display:flex;min-height:72px;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.office-head .brand{display:flex;align-items:baseline;gap:8px;font-weight:550;color:var(--soft);font-size:15px}
-.office-head .brand span{font-size:23px;letter-spacing:-.055em;color:var(--text);font-weight:800}
+.office-head .brand{display:flex;align-items:center;gap:8px;font-weight:550;color:var(--soft);font-size:15px}
 .office-head .row{gap:2px}
 .office .persona select{font-size:14px;min-height:39px;width:auto}
 .office-frame{display:grid;grid-template-columns:184px minmax(0,1fr);gap:38px;padding-top:26px}
