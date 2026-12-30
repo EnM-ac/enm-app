@@ -47,6 +47,9 @@ a.plain{display:flex;align-items:center}
 .install summary{min-height:28px;cursor:pointer;color:var(--soft)}
 .install p{margin-top:8px;font-size:14px}
 
+.setup{display:grid;gap:10px;padding:18px;background:var(--card);border:1px solid var(--tone);border-radius:16px}
+.setup p{font-size:14px}
+
 .room{min-height:100svh;max-width:680px;margin:auto;padding:0 max(18px,env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .room header{display:flex;align-items:center;gap:12px;min-height:60px;padding-top:env(safe-area-inset-top)}
 .room header strong{margin-right:auto;font-size:17px}

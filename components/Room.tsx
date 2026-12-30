@@ -7,8 +7,8 @@ const icons: Record<string, LucideIcon> = {
 };
 
 /** 역할별 메뉴 틀. 내용(children)이 없으면 빈 안내를 보인다. */
-export default function Room({area, tab, base = '', switchable, sample = false, family, children}: {
-  area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean; family?: string; children?: React.ReactNode;
+export default function Room({area, tab, base = '', switchable, sample = false, family, setup, children}: {
+  area: Area; tab: Tab; base?: string; switchable: boolean; sample?: boolean; family?: string; setup?: React.ReactNode; children?: React.ReactNode;
 }) {
   return <div className="room" data-area={area}>
     <header>
@@ -23,7 +23,7 @@ export default function Room({area, tab, base = '', switchable, sample = false, 
       </form>}
     </header>
     {sample && <p className="sample">화면 확인용 견본이에요. 로그인하지 않았고 내용은 가짜예요.</p>}
-    <main><h1>{tab.label}</h1>{children ?? <p className="empty">{tab.empty}</p>}</main>
+    <main><h1>{tab.label}</h1>{setup}{children ?? <p className="empty">{tab.empty}</p>}</main>
     <nav aria-label="메뉴" className="tabs">
       {menu[area].map(item => {
         const Icon = icons[item.id];
