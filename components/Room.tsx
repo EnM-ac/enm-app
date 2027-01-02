@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {ChartNoAxesColumn, ClipboardList, FileText, LogOut, Megaphone, NotebookPen, Users, type LucideIcon} from 'lucide-react';
 import Logo from '@/components/Logo';
 import {Empty} from '@/components/Marks';
+import Pressed from '@/components/Pressed';
 import {areaName, menu, type Area, type Tab} from '@/lib/access';
 import type {LogoKind} from '@/lib/logo';
 
@@ -28,7 +29,7 @@ export default function Room({area, tab, base = '', sample = false, family, setu
       {menu[area].map(item => {
         const Icon = icons[item.id];
         return <Link key={item.id} href={`${base}/${area}/${item.id}`} aria-current={item.id === tab.id ? 'page' : undefined}>
-          <Icon size={21} aria-hidden="true"/>{item.label}
+          <Icon size={21} aria-hidden="true"/>{item.label}<Pressed/>
         </Link>;
       })}
     </nav>}

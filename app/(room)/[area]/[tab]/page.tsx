@@ -1,4 +1,4 @@
-import {notFound, redirect} from 'next/navigation';
+import {notFound} from 'next/navigation';
 import AppSetup from '@/components/AppSetup';
 import {HomeworkBoard} from '@/components/Homework';
 import {HomeworkHead} from '@/components/HomeworkLists';
@@ -7,7 +7,7 @@ import {ReportBoard} from '@/components/Reports';
 import {ResultList} from '@/components/Results';
 import Room from '@/components/Room';
 import {StatusBoard} from '@/components/Status';
-import {canOpen, isArea, menu, tabOf} from '@/lib/access';
+import {isArea, menu, tabOf} from '@/lib/access';
 import {config} from '@/lib/config';
 import {loadGrades} from '@/lib/grades-load';
 import {loadHomework} from '@/lib/homework-load';
@@ -16,7 +16,7 @@ import {pushKey} from '@/lib/push-config';
 import {loadReports} from '@/lib/reports-load';
 import {loadResults} from '@/lib/results-load';
 import {loadLogo} from '@/lib/logo-load';
-import {getSession} from '@/lib/session';
+import {openRoom} from '@/lib/session';
 import {stageOf} from '@/lib/stage';
 import {pickChild} from '@/lib/status';
 import {loadStatus} from '@/lib/status-load';
@@ -29,15 +29,11 @@ export default async function RoomPage({params, searchParams}: {
   const {area, tab: id} = await params;
   const tab = tabOf(area, id);
   if (!isArea(area) || !tab) notFound();
-  const session = await getSession();
-  // 로그인 전, 확인 실패, 다른 역할이면 첫 화면이 알맞은 안내로 보낸다.
-  if (session.state !== 'ready' || !canOpen(area, session.role)) redirect('/');
-  const notices = id === 'notices' ? await loadNotices() : undefined;
-  // 학년은 화면 모양만 고른다. 읽지 못하면 중학생 화면이다.
-  const [homework, reports, grades] = await Promise.all([id === 'homework' ? loadHomework() : undefined, id === 'reports' ? loadReports() : undefined,
-    id === 'homework' || id === 'reports' ? loadGrades() : []]);
-  const results = id === 'results' ? await loadResults() : undefined;
-  const status = id === 'status' ? await loadStatus() : undefined;
+  // 로그인 전, 확인 실패, 다른 역할이면 첫 화면이 알맞은 안내로 보낸다. 학년은 화면 모양만 고른다. 읽지 못하면 중학생 화면이다.
+  const [notices, homework, reports, grades, results, status, logo] = await openRoom(area, () => Promise.all([
+    id === 'notices' ? loadNotices() : undefined, id === 'homework' ? loadHomework() : undefined, id === 'reports' ? loadReports() : undefined,
+    id === 'homework' || id === 'reports' ? loadGrades() : [], id === 'results' ? loadResults() : undefined,
+    id === 'status' ? loadStatus() : undefined, loadLogo()]));
   const {child: chosen, view} = await searchParams;
   const child = status ? pickChild(status, chosen) : undefined;
   const reader = reports ? pickChild(reports, chosen) : undefined;
@@ -47,7 +43,7 @@ export default async function RoomPage({params, searchParams}: {
   // 역할마다 첫 메뉴에서만 설치와 알림을 안내한다.
   const setup = config && id === menu[area][0].id
     && <AppSetup parent={area === 'parent'} pushKey={pushKey()} config={config}/>;
-  return <Room area={area} tab={tab} logo={await loadLogo()}
+  return <Room area={area} tab={tab} logo={logo}
     family={area === 'parent' ? '/family' : undefined} setup={setup}
     title={homework?.length && view !== 'schedule' ? <HomeworkHead items={homework} now={now} stage={stage}/> : undefined}>
     {notices === null ? <p role="alert" className="error">공지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>
