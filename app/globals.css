@@ -204,6 +204,7 @@ a.plain{display:flex;align-items:center}
 .tabs{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{flex:1;max-width:226px;min-height:62px;display:grid;place-content:center;justify-items:center;gap:3px;font-size:12px;color:var(--soft)}
 .tabs a[aria-current]{color:var(--tone);font-weight:700}
+.tabs a:has([data-pressed]){color:var(--tone)}
 :root:has([data-due=soon]) .days [aria-current] b{background:var(--soon);color:var(--ink)}
 :root:has([data-due=late]) .days [aria-current] b{background:var(--late);color:var(--ink)}
 :root:has([data-due=soon]) .tabs a[aria-current]{color:var(--soon)}

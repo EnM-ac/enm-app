@@ -33,6 +33,13 @@ export function moveTo(path: string, current = app): string | null {
   return home === current ? null : sites[home] + path;
 }
 
+/** 학생·학부모 앱의 첫 주소에서 바로 갈 화면. null이면 첫 화면(app/page.tsx)이 정한다. 빠른 길일 뿐 권한은 도착한 화면이 확인한다. */
+export function firstStop(signed: 'guest' | 'account' | 'none' | 'unknown', current = app): string | null {
+  if (current === 'student') return signed === 'guest' ? '/student/homework' : signed === 'none' ? '/start' : null;
+  if (current === 'parent') return signed === 'account' ? '/parent/status' : signed === 'none' ? '/login' : null;
+  return null;
+}
+
 const names = {
   student: {name: 'EnM 학생', short: 'EnM 학생', description: '숙제와 결과, 공지를 확인하는 EnM 학생 앱'},
   parent: {name: 'EnM 학부모', short: 'EnM 학부모', description: '제출 현황과 리포트, 공지를 확인하는 EnM 학부모 앱'},

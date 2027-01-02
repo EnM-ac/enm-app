@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {moveTo, nameOf, readApp, siteOf, sites, type AppKind} from '../lib/app';
+import {firstStop, moveTo, nameOf, readApp, siteOf, sites, type AppKind} from '../lib/app';
 
 const {student, parent, office} = sites;
 const here = 'https://preview.example';
@@ -65,4 +65,16 @@ test('두 앱은 홈 화면 이름이 다르다', () => {
 
 test('DB가 부르는 알림 주소는 학부모 앱이다', () => {
   assert.match(readFileSync('supabase/schedule/k6_push_on.sql', 'utf8'), new RegExp(`'${parent}/api/push'`));
+});
+
+test('첫 주소는 로그인 종류가 앱과 맞을 때만 바로 보내고, 애매하면 첫 화면에 맡긴다', () => {
+  assert.equal(firstStop('guest', 'student'), '/student/homework');
+  assert.equal(firstStop('none', 'student'), '/start');
+  assert.equal(firstStop('account', 'parent'), '/parent/status');
+  assert.equal(firstStop('none', 'parent'), '/login');
+  assert.equal(firstStop('account', 'student'), null);
+  assert.equal(firstStop('guest', 'parent'), null);
+  for (const app of ['student', 'parent'] as const) assert.equal(firstStop('unknown', app), null);
+  for (const signed of ['guest', 'account', 'none', 'unknown'] as const)
+    for (const app of ['office', null] as const) assert.equal(firstStop(signed, app), null);
 });
