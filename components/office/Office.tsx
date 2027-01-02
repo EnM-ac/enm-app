@@ -132,7 +132,7 @@ export default function Office({initial,preview=false,initialTab,initialSubject}
           try{await refresh();}catch{fail('저장됐지만 목록을 갱신하지 못했어요. 새로고침해 주세요.');}
         }
       }
-      if(action!=='compare')notify(preview?'미리보기 화면에만 반영했어요.':'저장했어요.');
+      if(action!=='compare')notify(preview?'미리보기 화면에만 반영했어요.':action==='student.delete'?'삭제했어요.':'저장했어요.');
       return result;
     }catch(e){fail(e instanceof Error?e.message:'저장하지 못했어요.');throw e;}
     finally{setBusy(false);lock.current=false;}

@@ -94,6 +94,16 @@ export function editExtra(d:OfficeData,action:string,p:Record<string,any>){
       }
       return {login_code:crypto.randomUUID().slice(0,8).toUpperCase()+'99'};
     }
+    case 'student.delete': {
+      const own=new Set(d.enrollments.filter(e=>e.student_id===p.student_id).map(e=>e.id));
+      if(d.sessions.some(s=>s.student_id===p.student_id)||d.assignments.some(a=>own.has(a.enrollment_id))||
+        d.money_entries.some(m=>m.student_id===p.student_id)||d.cs_tickets.some(t=>t.student_id===p.student_id))
+        throw new Error('수업, 숙제, 수납, 상담 같은 기록이 있는 학생은 삭제할 수 없어요. 정보 수정에서 수강 상태를 종료로 바꿔 주세요.');
+      d.students=d.students.filter(s=>s.id!==p.student_id);
+      d.enrollments=d.enrollments.filter(e=>!own.has(e.id));
+      d.guardians=d.guardians.filter(g=>g.student_id!==p.student_id);
+      return {ok:true};
+    }
     case 'unlink': d.guardians=d.guardians.filter(g=>g.id!==p.id);return {ok:true};
     case 'compare': {
       const task=d.assignments.find(t=>t.id===p.id);

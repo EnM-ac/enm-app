@@ -65,3 +65,19 @@ test('재발급은 관리자와 동의한 보호자가 연결된 재원생만 �
   d.guardians = [];
   assert.throws(() => editSample(d, 'reissue', target));
 });
+
+test('K17 기록이 없는 학생만 삭제하고 다른 학생은 그대로 둔다', () => {
+  assert.equal(rpcFor('student.delete'), 'office_student_delete');
+  const d = sample('owner');
+  const [first, second] = d.students;
+  assert.throws(() => editSample(d, 'student.delete', {student_id: first.id}), /종료/);
+  assert.equal(d.students.length, 4);
+  d.sessions = d.sessions.filter(s => s.student_id !== first.id);
+  const own = d.enrollments.filter(e => e.student_id === first.id).map(e => e.id);
+  d.assignments = d.assignments.filter(a => !own.includes(a.enrollment_id));
+  editSample(d, 'student.delete', {student_id: first.id});
+  assert.ok(!d.students.some(s => s.id === first.id));
+  assert.ok(!d.enrollments.some(e => e.student_id === first.id));
+  assert.ok(!d.guardians.some(g => g.student_id === first.id));
+  assert.ok(d.students.some(s => s.id === second.id) && d.enrollments.some(e => e.student_id === second.id));
+});

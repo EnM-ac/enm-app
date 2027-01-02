@@ -1,6 +1,7 @@
 'use client';
 
 import {useCallback, useEffect, useRef, useState, type FormEvent} from 'react';
+import {Trash2} from 'lucide-react';
 import {siteOf} from '@/lib/app';
 import type {OfficeProps} from '@/lib/office/model';
 import {parentInviteUrl, studentAccess, studentCode, subjectStudents} from '@/lib/office/students';
@@ -232,12 +233,26 @@ function Guardians({student, data, run, busy, preview}: OfficeProps & {student: 
 }
 
 function Roster(props: OfficeProps) {
-  const {data, admin, subject} = props;
+  const {data, admin, subject, busy, run} = props;
   const [entry, setEntry] = useState<Entry | null>(null);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState('');
   const rows = subjectStudents(data.students, data.enrollments, subject, admin)
     .filter(({student: s}) => [s.name, s.code, s.class_name].some(text => text?.toLowerCase().includes(search.trim().toLowerCase())));
+
+  async function remove(student: NonNullable<Entry['student']>, card: HTMLElement | null) {
+    if (busy) return;
+    const ok = window.confirm(student.name + (student.code ? '(' + student.code + ')' : '') + ' 학생을 삭제할까요?\n'
+      + '영어와 수학 수강, 학부모 연결, 로그인 코드가 모두 지워지고 되돌릴 수 없어요.');
+    try {
+      if (ok) await run('student.delete', {student_id: student.id, revision: student.revision});
+      else card?.scrollTo({left: 0, behavior: 'smooth'});
+    } catch {
+      // 이유는 운영실 상단에 표시한다. 목록 아래쪽에서 눌렀어도 보이게 올린다.
+      card?.scrollTo({left: 0});
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  }
 
   if (admin && entry) return <Registration {...props} entry={entry} close={() => {setEntry(null); setSearch('');}}/>;
   return <div className="stack">
@@ -249,7 +264,7 @@ function Roster(props: OfficeProps) {
     {!rows.length && <p className="empty-state">{search ? '검색 결과가 없어요.' : '아직 등록된 학생이 없어요.'}</p>}
     {rows.map(({student, enrollment}) => {
       const teacher = data.staff.find(t => t.id === enrollment?.teacher_id);
-      return <section className="panel stack" key={student.id}>
+      const card = <section className="panel stack" key={student.id}>
         <div className="row">
           <strong>{student.name}</strong>
           {student.code && <span className="pill">{student.code}</span>}
@@ -263,6 +278,12 @@ function Roster(props: OfficeProps) {
         </div>}
         {admin && expanded === student.id && <Guardians {...props} student={student}/>}
       </section>;
+      // 왼쪽으로 밀면 휴지통이 나온다. 가로 스크롤이라 키보드로도 닿고, 마우스에서는 늘 보인다.
+      return admin ? <div className="swipe" key={student.id}>
+        {card}
+        <button type="button" className="danger" disabled={busy} aria-label={student.name + ' 학생 삭제'}
+          onClick={e => remove(student, e.currentTarget.parentElement)}><Trash2 size={22}/></button>
+      </div> : card;
     })}
   </div>;
 }
