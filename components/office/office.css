@@ -42,6 +42,11 @@
 .office .secondary{background:var(--fill);color:var(--text)}
 .office .item .secondary{background:var(--swap)}
 .office .danger{background:var(--bad-bg);color:var(--bad)}
+.office .swipe{display:grid;grid-template-columns:100% 72px;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+.office .swipe::-webkit-scrollbar{display:none}
+.office .swipe>*{scroll-snap-align:start;min-width:0}
+.office .swipe>.danger{scroll-snap-align:end;padding:0;border-radius:20px}
+@media (hover:hover) and (pointer:fine){.office .swipe{grid-template-columns:minmax(0,1fr) 56px;overflow:visible}}
 .office .segmented{display:flex;align-items:stretch;gap:3px;flex-wrap:wrap;max-width:100%;padding:3px;border-radius:13px;background:var(--swap)}
 .office .segmented button{flex:1 1 auto;border-radius:10px;padding:8px 11px;min-height:40px;font-size:14px;font-weight:550;color:var(--swap-text)}
 .office .segmented button[aria-pressed=true]{background:var(--swap-on);color:var(--text);font-weight:700}
